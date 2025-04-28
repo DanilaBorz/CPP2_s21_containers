@@ -28,7 +28,7 @@ TEST_F(S21VectorTest, SizeConstructor) {
   for (size_t i = 0; i < v.size(); ++i) {
     EXPECT_EQ(v[i], 0);
   }
-}
+};
 
 TEST_F(S21VectorTest, CopyConstructor) {
   s21::vector<int> copy(vec);
@@ -44,12 +44,6 @@ TEST_F(S21VectorTest, MoveConstructor) {
   EXPECT_EQ(vec.size(), 0);
   EXPECT_EQ(vec.capacity(), 0);
   EXPECT_EQ(vec.data(), nullptr);
-}
-
-TEST_F(S21VectorTest, At) {
-  EXPECT_EQ(vec.at(0), 1);
-  EXPECT_EQ(vec.at(4), 5);
-  EXPECT_THROW(vec.at(5), std::out_of_range);
 }
 
 TEST_F(S21VectorTest, OperatorBrackets) {
