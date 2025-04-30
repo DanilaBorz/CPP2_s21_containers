@@ -19,15 +19,15 @@ class vector {
   size_type capacity_ = 0;
 
  public:
-  vector() noexcept = default;
+  vector() : data_(nullptr), size_(0), capacity_(0){};
 
   explicit vector(size_type n)
       : data_(n ? new value_type[n] : nullptr), size_(n), capacity_(n) {
-    try {
-      std::fill_n(data_, n, value_type());
-    } catch (...) {
-      delete[] data_;
-      throw;
+    if (data_ == nullptr) {
+      throw std::bad_alloc();
+    }
+    for (size_type i = 0; i < n; ++i) {
+      data_[i] = T();
     }
   }
 
@@ -35,11 +35,8 @@ class vector {
       : data_(items.size() ? new value_type[items.size()] : nullptr),
         size_(items.size()),
         capacity_(items.size()) {
-    try {
-      std::copy(items.begin(), items.end(), data_);
-    } catch (...) {
-      delete[] data_;
-      throw;
+    for (size_type i = 0; i < size_; ++i) {
+      data_[i] = *(items.begin() + i);
     }
   }
 
@@ -47,11 +44,8 @@ class vector {
       : data_(v.size_ ? new value_type[v.capacity_] : nullptr),
         size_(v.size_),
         capacity_(v.capacity_) {
-    try {
-      std::copy(v.data_, v.data_ + v.size_, data_);
-    } catch (...) {
-      delete[] data_;
-      throw;
+    for (size_type i = 0; i < size_; ++i) {
+      data_[i] = v.data_[i];
     }
   }
 
@@ -143,18 +137,14 @@ class vector {
     }
     if (new_capacity > capacity_) {
       value_type* new_data = new value_type[new_capacity];
-      try {
-        std::copy(data_, data_ + size_, new_data);
-      } catch (...) {
-        delete[] new_data;
-        throw;
+      for (size_type i = 0; i < size_; ++i) {
+        new_data[i] = std::move(data_[i]);
       }
       delete[] data_;
       data_ = new_data;
       capacity_ = new_capacity;
     }
   }
-
   size_type capacity() const noexcept { return capacity_; }
 
   void shrink_to_fit() {
@@ -167,11 +157,8 @@ class vector {
     if (size_ < capacity_) {
       size_type new_capacity = size_;
       value_type* new_data = new value_type[new_capacity];
-      try {
-        std::copy(data_, data_ + size_, new_data);
-      } catch (...) {
-        delete[] new_data;
-        throw;
+      for (size_type i = 0; i < size_; ++i) {
+        new_data[i] = std::move(data_[i]);
       }
       delete[] data_;
       data_ = new_data;

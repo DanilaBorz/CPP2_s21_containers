@@ -1,6 +1,8 @@
 #ifndef S21_CONTAINERS_H_
 #define S21_CONTAINERS_H_
 
+#include <stdexcept>
+
 namespace s21 {
 
 template <typename T, std::size_t N>

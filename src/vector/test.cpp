@@ -236,11 +236,35 @@ TEST_F(S21VectorTest, InsertWithReallocation) {
     v.push_back(i);
   }
 
-  // Вставка, которая должна вызвать реаллокацию
   auto it = v.insert(v.begin() + 2, 10);
   EXPECT_EQ(*it, 10);
   EXPECT_EQ(v.size(), 6);
   EXPECT_GE(v.capacity(), 6);
+}
+
+TEST_F(S21VectorTest, AtAccess) {
+    EXPECT_EQ(vec.at(0), 1);
+    EXPECT_EQ(vec.at(4), 5);
+    vec.at(2) = 42;
+    EXPECT_EQ(vec.at(2), 42);
+}
+
+TEST_F(S21VectorTest, AtThrowsOutOfRange) {
+    EXPECT_THROW(vec.at(5), std::out_of_range);
+    EXPECT_THROW(empty_vec.at(0), std::out_of_range);
+}
+
+TEST_F(S21VectorTest, ConstAtAccess) {
+    const s21::vector<int>& cvec = vec;
+    EXPECT_EQ(cvec.at(0), 1);
+    EXPECT_EQ(cvec.at(4), 5);
+}
+
+TEST_F(S21VectorTest, ConstAtThrowsOutOfRange) {
+    const s21::vector<int>& cvec = vec;
+    const s21::vector<int>& cempty = empty_vec;
+    EXPECT_THROW(cvec.at(5), std::out_of_range);
+    EXPECT_THROW(cempty.at(0), std::out_of_range);
 }
 
 int main(int argc, char** argv) {

@@ -174,6 +174,82 @@ TEST(QueueTest, EmptyAfterMove) {
   ASSERT_TRUE(q2.empty());
 }
 
+TEST(QueueTest, FrontOnEmptyQueueThrows) {
+  s21::queue<int> empty_queue;
+  EXPECT_THROW(
+    { empty_queue.front(); }, 
+    std::out_of_range
+  );
+}
+
+TEST(QueueTest, FrontOnEmptyQueueExceptionMessage) {
+  s21::queue<int> empty_queue;
+  try {
+    empty_queue.front();
+    FAIL() << "Expected std::out_of_range";
+  } catch (const std::out_of_range& e) {
+    EXPECT_STREQ("Queue is empty", e.what());
+  } catch (...) {
+    FAIL() << "Expected std::out_of_range, got another exception";
+  }
+}
+
+TEST(QueueTest, BackOnEmptyQueueThrows) {
+  s21::queue<int> empty_queue;
+  EXPECT_THROW(
+    { empty_queue.back(); }, 
+    std::out_of_range
+  );
+}
+
+TEST(QueueTest, BackOnEmptyQueueExceptionMessage) {
+  s21::queue<int> empty_queue;
+  try {
+    empty_queue.back();
+    FAIL() << "Expected std::out_of_range";
+  } catch (const std::out_of_range& e) {
+    EXPECT_STREQ("Queue is empty", e.what());
+  } catch (...) {
+    FAIL() << "Expected std::out_of_range, got another exception";
+  }
+}
+
+TEST(QueueTest, PopOnEmptyQueueThrows) {
+  s21::queue<int> empty_queue;
+  EXPECT_THROW(
+    { empty_queue.pop(); }, 
+    std::out_of_range
+  );
+}
+
+TEST(QueueTest, PopOnEmptyQueueExceptionMessage) {
+  s21::queue<int> empty_queue;
+  try {
+    empty_queue.pop();
+    FAIL() << "Expected std::out_of_range";
+  } catch (const std::out_of_range& e) {
+    EXPECT_STREQ("Queue is empty", e.what());
+  } catch (...) {
+    FAIL() << "Expected std::out_of_range, got another exception";
+  }
+}
+
+TEST(QueueTest, PushNoThrow) {
+  s21::queue<int> my_queue;
+  EXPECT_NO_THROW(
+    my_queue.push(42);
+  );
+}
+
+TEST(QueueTest, DestructorNoThrow) {
+  s21::queue<int> temp_queue;
+  temp_queue.push(1);
+  temp_queue.push(2);
+  EXPECT_NO_THROW(
+    { s21::queue<int> another_queue = std::move(temp_queue); }
+  );
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

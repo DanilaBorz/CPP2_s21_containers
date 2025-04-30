@@ -22,7 +22,6 @@ class stack {
   size_type size_;
 
  public:
-  // Конструкторы
   stack() : head_(nullptr), size_(0) {}
 
   stack(std::initializer_list<value_type> const& items) : stack() {
@@ -49,14 +48,12 @@ class stack {
     s.size_ = 0;
   }
 
-  // Деструктор
   ~stack() {
     while (!empty()) {
       pop();
     }
   }
 
-  // Операторы присваивания
   stack& operator=(const stack& s) {
     if (this != &s) {
       stack tmp(s);
@@ -76,7 +73,6 @@ class stack {
     return *this;
   }
 
-  // Основные методы
   bool empty() const noexcept { return size_ == 0; }
 
   size_type size() const noexcept { return size_; }

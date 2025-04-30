@@ -2,6 +2,8 @@
 
 #include "s21_containers.h"
 
+#include <stdexcept>
+
 TEST(StackTest, EmptyStackSize) {
   s21::stack<int> empty_stack;
   ASSERT_EQ(0, empty_stack.size());
@@ -158,6 +160,62 @@ TEST(StackTest, Swap) {
   }
   std::vector<int> expected2 = {2, 1};
   ASSERT_EQ(result2, expected2);
+}
+
+TEST(StackTest, TopOnEmptyStackThrows) {
+  s21::stack<int> empty_stack;
+  EXPECT_THROW(
+    { empty_stack.top(); }, 
+    std::out_of_range
+  );
+}
+
+TEST(StackTest, TopOnEmptyStackExceptionMessage) {
+  s21::stack<int> empty_stack;
+  try {
+    empty_stack.top();
+    FAIL() << "Expected std::out_of_range";
+  } catch (const std::out_of_range& e) {
+    EXPECT_STREQ("Stack is empty", e.what());
+  } catch (...) {
+    FAIL() << "Expected std::out_of_range, got another exception";
+  }
+}
+
+TEST(StackTest, PopOnEmptyStackThrows) {
+  s21::stack<int> empty_stack;
+  EXPECT_THROW(
+    { empty_stack.pop(); }, 
+    std::out_of_range
+  );
+}
+
+TEST(StackTest, PopOnEmptyStackExceptionMessage) {
+  s21::stack<int> empty_stack;
+  try {
+    empty_stack.pop();
+    FAIL() << "Expected std::out_of_range";
+  } catch (const std::out_of_range& e) {
+    EXPECT_STREQ("Stack is empty", e.what());
+  } catch (...) {
+    FAIL() << "Expected std::out_of_range, got another exception";
+  }
+}
+
+TEST(StackTest, PushNoThrow) {
+  s21::stack<int> my_stack;
+  EXPECT_NO_THROW(
+    my_stack.push(42);
+  );
+}
+
+TEST(StackTest, DestructorNoThrow) {
+  s21::stack<int> temp_stack;
+  temp_stack.push(1);
+  temp_stack.push(2);
+  EXPECT_NO_THROW(
+    { s21::stack<int> another_stack = std::move(temp_stack); }
+  );
 }
 
 int main(int argc, char** argv) {

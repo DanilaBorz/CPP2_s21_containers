@@ -16,19 +16,15 @@ test: clean
 
 clean:
 	@rm -rf test_stack
-	@rm -rf *.gcno *.gcda coverage.info html_report
+	@rm -rf *.gcno *.gcda coverage.info coverage_report
 
 valgrind:
 	@valgrind --tool=memcheck --leak-check=yes --track-origins=yes ./test_stack
 	@rm -rf ./test_stack
 
-gcov_report: test
-	@rm -rf coverage.info html_report
-	@lcov --ignore-errors inconsistent,inconsistent --capture --directory . --output-file coverage.info \
-     --ignore-errors inconsistent,mismatch,empty,deprecated \
-     --rc branch_coverage=1 --quiet
-	@lcov --ignore-errors inconsistent,inconsistent --extract coverage.info "*/s21_containers.h" -o coverage.info \
-     --ignore-errors inconsistent,mismatch,empty,deprecated --quiet
-	@genhtml coverage.info --output-directory html_report --quiet
-	@rm -rf test_stack
-	@rm -rf *.gcno *.gcda coverage.info html_report
+gcov_report: clean test
+	./test_stack
+	mkdir -p coverage_report
+	gcovr -r . --html --html-details -o coverage_report/coverage_report.html --exclude-branches-by-pattern='.*'
+	rm -rf *.gcda *.gcno
+	rm -rf ./test_stack

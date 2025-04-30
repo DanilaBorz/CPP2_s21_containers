@@ -10,6 +10,37 @@ TEST(ArrayTest, DefaultConstructor) {
   }
 }
 
+// TEST(ArrayTest, InitializerListConstructorThrows) {
+//   EXPECT_THROW(s21::array<int, 3> arr = {1, 2, 3, 4}, std::out_of_range);
+// }
+
+TEST(ArrayTest, AtMethodThrows) {
+  s21::array<int, 3> arr = {1, 2, 3};
+  
+  EXPECT_THROW(arr.at(3), std::out_of_range);   // Выход за границы
+  EXPECT_THROW(arr.at(100), std::out_of_range); // Далеко за границами
+}
+
+TEST(ArrayTest, ConstAtMethodThrows) {
+  const s21::array<int, 2> arr = {5, 10};
+  
+  EXPECT_THROW(arr.at(2), std::out_of_range);  // Выход за границы
+  EXPECT_THROW(arr.at(-1), std::out_of_range); // Отрицательный индекс
+}
+
+TEST(ArrayTest, AtMethodNoThrow) {
+  s21::array<std::string, 2> arr = {"hello", "world"};
+  EXPECT_NO_THROW(arr.at(0));
+  EXPECT_NO_THROW(arr.at(1));
+}
+
+TEST(ArrayTest, ConstAtMethodNoThrow) {
+  const s21::array<double, 3> arr = {1.1, 2.2, 3.3};
+  EXPECT_NO_THROW(arr.at(0));
+  EXPECT_NO_THROW(arr.at(1));
+  EXPECT_NO_THROW(arr.at(2));
+}
+
 TEST(ArrayTest, InitializerListConstructor) {
   s21::array<int, 5> arr = {1, 2, 3, 4, 5};
   EXPECT_EQ(arr.size(), 5);
