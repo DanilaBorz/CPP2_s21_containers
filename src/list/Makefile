@@ -3,8 +3,8 @@ CFLAGS = -std=c++20 -Wall -Wextra -fprofile-arcs -ftest-coverage
 GTEST_FLAGS = -lgtest -lgtest_main -pthread
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 GCOV_DIR = gcov
-TEST_SRC = test.cpp
-LIB_SRC = s21_containers.h
+TEST_SRC = test_list.cpp
+LIB_SRC = s21_list.h
 
 .PHONY: all test clean valgrind gcov_report
 
@@ -16,19 +16,15 @@ test: clean
 
 clean:
 	@rm -rf test_list
-	@rm -rf *.gcno *.gcda coverage.info html_report
+	@rm -rf *.gcno *.gcda coverage.info coverage_report
 
 valgrind:
 	@valgrind --tool=memcheck --leak-check=yes --track-origins=yes ./test_list
 	@rm -rf ./test_list
 
-gcov_report: test
-	@rm -rf coverage.info html_report
-	@lcov --ignore-errors inconsistent,inconsistent --capture --directory . --output-file coverage.info \
-     --ignore-errors inconsistent,mismatch,empty,deprecated \
-     --rc branch_coverage=1 --quiet
-	@lcov --ignore-errors inconsistent,inconsistent --extract coverage.info "*/s21_containers.h" -o coverage.info \
-     --ignore-errors inconsistent,mismatch,empty,deprecated --quiet
-	@genhtml coverage.info --output-directory html_report --quiet
-	@rm -rf test_list
-	# @rm -rf *.gcno *.gcda coverage.info html_report
+gcov_report: clean test
+	./test_list
+	mkdir -p coverage_report
+	gcovr -r . --exclude="test_list.cpp" --html --html-details -o coverage_report/coverage_report.html --exclude-branches-by-pattern='.*'
+	rm -rf *.gcda *.gcno
+	rm -rf ./test_list

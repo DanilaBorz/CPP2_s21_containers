@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "s21_containers.h"
+#include "s21_queue.h"
 
 TEST(QueueTest, EmptyQueueSize) {
   s21::queue<int> empty_queue;
@@ -176,10 +176,7 @@ TEST(QueueTest, EmptyAfterMove) {
 
 TEST(QueueTest, FrontOnEmptyQueueThrows) {
   s21::queue<int> empty_queue;
-  EXPECT_THROW(
-    { empty_queue.front(); }, 
-    std::out_of_range
-  );
+  EXPECT_THROW({ empty_queue.front(); }, std::out_of_range);
 }
 
 TEST(QueueTest, FrontOnEmptyQueueExceptionMessage) {
@@ -196,10 +193,7 @@ TEST(QueueTest, FrontOnEmptyQueueExceptionMessage) {
 
 TEST(QueueTest, BackOnEmptyQueueThrows) {
   s21::queue<int> empty_queue;
-  EXPECT_THROW(
-    { empty_queue.back(); }, 
-    std::out_of_range
-  );
+  EXPECT_THROW({ empty_queue.back(); }, std::out_of_range);
 }
 
 TEST(QueueTest, BackOnEmptyQueueExceptionMessage) {
@@ -216,10 +210,7 @@ TEST(QueueTest, BackOnEmptyQueueExceptionMessage) {
 
 TEST(QueueTest, PopOnEmptyQueueThrows) {
   s21::queue<int> empty_queue;
-  EXPECT_THROW(
-    { empty_queue.pop(); }, 
-    std::out_of_range
-  );
+  EXPECT_THROW({ empty_queue.pop(); }, std::out_of_range);
 }
 
 TEST(QueueTest, PopOnEmptyQueueExceptionMessage) {
@@ -236,18 +227,14 @@ TEST(QueueTest, PopOnEmptyQueueExceptionMessage) {
 
 TEST(QueueTest, PushNoThrow) {
   s21::queue<int> my_queue;
-  EXPECT_NO_THROW(
-    my_queue.push(42);
-  );
+  EXPECT_NO_THROW(my_queue.push(42););
 }
 
 TEST(QueueTest, DestructorNoThrow) {
   s21::queue<int> temp_queue;
   temp_queue.push(1);
   temp_queue.push(2);
-  EXPECT_NO_THROW(
-    { s21::queue<int> another_queue = std::move(temp_queue); }
-  );
+  EXPECT_NO_THROW({ s21::queue<int> another_queue = std::move(temp_queue); });
 }
 
 int main(int argc, char** argv) {

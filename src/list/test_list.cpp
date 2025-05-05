@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "s21_containers.h"
+#include "s21_list.h"
 
 TEST(ListTest, DefaultConstructor) {
   s21::list<int> empty_list;

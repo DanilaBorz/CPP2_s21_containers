@@ -3,8 +3,8 @@ CFLAGS = -std=c++20 -Wall -Wextra -fprofile-arcs -ftest-coverage
 GTEST_FLAGS = -lgtest -lgtest_main -pthread
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 GCOV_DIR = gcov
-TEST_SRC = test.cpp
-LIB_SRC = s21_containers.h
+TEST_SRC = test_vector.cpp
+LIB_SRC = s21_vector.h
 
 .PHONY: all test clean valgrind gcov_report
 
@@ -25,6 +25,6 @@ valgrind:
 gcov_report: clean test
 	./test_vector
 	mkdir -p coverage_report
-	gcovr -r . --html --html-details -o coverage_report/coverage_report.html --exclude-branches-by-pattern='.*'
+	gcovr -r . --exclude="test_vector.cpp" --html --html-details -o coverage_report/coverage_report.html --exclude-branches-by-pattern='.*'
 	rm -rf *.gcda *.gcno
 	rm -rf ./test_vector

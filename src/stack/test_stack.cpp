@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "s21_containers.h"
-
 #include <stdexcept>
+
+#include "s21_stack.h"
 
 TEST(StackTest, EmptyStackSize) {
   s21::stack<int> empty_stack;
@@ -164,10 +164,7 @@ TEST(StackTest, Swap) {
 
 TEST(StackTest, TopOnEmptyStackThrows) {
   s21::stack<int> empty_stack;
-  EXPECT_THROW(
-    { empty_stack.top(); }, 
-    std::out_of_range
-  );
+  EXPECT_THROW({ empty_stack.top(); }, std::out_of_range);
 }
 
 TEST(StackTest, TopOnEmptyStackExceptionMessage) {
@@ -184,10 +181,7 @@ TEST(StackTest, TopOnEmptyStackExceptionMessage) {
 
 TEST(StackTest, PopOnEmptyStackThrows) {
   s21::stack<int> empty_stack;
-  EXPECT_THROW(
-    { empty_stack.pop(); }, 
-    std::out_of_range
-  );
+  EXPECT_THROW({ empty_stack.pop(); }, std::out_of_range);
 }
 
 TEST(StackTest, PopOnEmptyStackExceptionMessage) {
@@ -204,18 +198,14 @@ TEST(StackTest, PopOnEmptyStackExceptionMessage) {
 
 TEST(StackTest, PushNoThrow) {
   s21::stack<int> my_stack;
-  EXPECT_NO_THROW(
-    my_stack.push(42);
-  );
+  EXPECT_NO_THROW(my_stack.push(42););
 }
 
 TEST(StackTest, DestructorNoThrow) {
   s21::stack<int> temp_stack;
   temp_stack.push(1);
   temp_stack.push(2);
-  EXPECT_NO_THROW(
-    { s21::stack<int> another_stack = std::move(temp_stack); }
-  );
+  EXPECT_NO_THROW({ s21::stack<int> another_stack = std::move(temp_stack); });
 }
 
 int main(int argc, char** argv) {
