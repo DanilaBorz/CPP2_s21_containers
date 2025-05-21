@@ -13,15 +13,15 @@ TEST(ArrayTest, DefaultConstructor) {
 TEST(ArrayTest, AtMethodThrows) {
   s21::array<int, 3> arr = {1, 2, 3};
 
-  EXPECT_THROW(arr.at(3), std::out_of_range);  // Выход за границы
-  EXPECT_THROW(arr.at(100), std::out_of_range);  // Далеко за границами
+  EXPECT_THROW(arr.at(3), std::out_of_range);
+  EXPECT_THROW(arr.at(100), std::out_of_range);
 }
 
 TEST(ArrayTest, ConstAtMethodThrows) {
   const s21::array<int, 2> arr = {5, 10};
 
-  EXPECT_THROW(arr.at(2), std::out_of_range);  // Выход за границы
-  EXPECT_THROW(arr.at(-1), std::out_of_range);  // Отрицательный индекс
+  EXPECT_THROW(arr.at(2), std::out_of_range);
+  EXPECT_THROW(arr.at(-1), std::out_of_range);
 }
 
 TEST(ArrayTest, AtMethodNoThrow) {
@@ -173,6 +173,17 @@ TEST(ArrayTest, SwapMethod) {
   EXPECT_EQ(arr2[0], 1);
   EXPECT_EQ(arr2[1], 2);
   EXPECT_EQ(arr2[2], 3);
+}
+
+TEST(ArrayTest, InitializerListConstructorThrowsWhenTooLarge) {
+    EXPECT_THROW(
+        (s21::array<int, 3>{1, 2, 3, 4}),
+        std::out_of_range
+    );
+    EXPECT_THROW(
+        (s21::array<std::string, 2>{"a", "b", "c"}),
+        std::out_of_range
+    );
 }
 
 int main(int argc, char** argv) {
