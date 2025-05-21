@@ -38,9 +38,11 @@ stack<T>::stack(stack&& s) noexcept : head_(s.head_), size_(s.size_) {
 }
 
 template <typename T>
-stack<T>::~stack() {
-  while (!empty()) {
-    pop();
+stack<T>::~stack() noexcept {
+  while (head_) {
+    Node* to_delete = head_;
+    head_ = head_->next;
+    delete to_delete;
   }
 }
 
@@ -56,7 +58,13 @@ stack<T>& stack<T>::operator=(const stack& s) {
 template <typename T>
 stack<T>& stack<T>::operator=(stack&& s) noexcept {
   if (this != &s) {
-    while (!empty()) pop();
+    while (head_) {
+      Node* to_delete = head_;
+      head_ = head_->next;
+      delete to_delete;
+    }
+    size_ = 0;
+
     head_ = s.head_;
     size_ = s.size_;
     s.head_ = nullptr;
@@ -77,7 +85,6 @@ typename stack<T>::size_type stack<T>::size() const noexcept {
 
 template <typename T>
 typename stack<T>::const_reference stack<T>::top() const {
-  if (empty()) throw std::out_of_range("Stack is empty");
   return head_->data;
 }
 
@@ -88,8 +95,7 @@ void stack<T>::push(const_reference value) {
 }
 
 template <typename T>
-void stack<T>::pop() {
-  if (empty()) throw std::out_of_range("Stack is empty");
+void stack<T>::pop() noexcept {
   Node* to_delete = head_;
   head_ = head_->next;
   delete to_delete;
@@ -101,7 +107,6 @@ void stack<T>::swap(stack& other) noexcept {
   std::swap(head_, other.head_);
   std::swap(size_, other.size_);
 }
-
 }  // namespace s21
 
 #endif  // S21_CONTAINERS_TPP_

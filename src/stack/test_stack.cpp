@@ -1,12 +1,11 @@
 #include <gtest/gtest.h>
-
-#include <stdexcept>
-
 #include "s21_stack.h"
+#include <vector>
 
 TEST(StackTest, EmptyStackSize) {
   s21::stack<int> empty_stack;
   ASSERT_EQ(0, empty_stack.size());
+  ASSERT_TRUE(empty_stack.empty());
 }
 
 TEST(StackTest, InitializerList) {
@@ -65,7 +64,7 @@ TEST(StackTest, CopyConstructor) {
   stack_to_copy.push(2);
   stack_to_copy.push(3);
 
-  s21::stack<int> copied_stack = stack_to_copy;  // Конструктор копирования
+  s21::stack<int> copied_stack = stack_to_copy;
   s21::stack<int> temp_copied_stack = copied_stack;
   std::vector<int> result;
   while (!temp_copied_stack.empty()) {
@@ -162,43 +161,9 @@ TEST(StackTest, Swap) {
   ASSERT_EQ(result2, expected2);
 }
 
-TEST(StackTest, TopOnEmptyStackThrows) {
-  s21::stack<int> empty_stack;
-  EXPECT_THROW({ empty_stack.top(); }, std::out_of_range);
-}
-
-TEST(StackTest, TopOnEmptyStackExceptionMessage) {
-  s21::stack<int> empty_stack;
-  try {
-    empty_stack.top();
-    FAIL() << "Expected std::out_of_range";
-  } catch (const std::out_of_range& e) {
-    EXPECT_STREQ("Stack is empty", e.what());
-  } catch (...) {
-    FAIL() << "Expected std::out_of_range, got another exception";
-  }
-}
-
-TEST(StackTest, PopOnEmptyStackThrows) {
-  s21::stack<int> empty_stack;
-  EXPECT_THROW({ empty_stack.pop(); }, std::out_of_range);
-}
-
-TEST(StackTest, PopOnEmptyStackExceptionMessage) {
-  s21::stack<int> empty_stack;
-  try {
-    empty_stack.pop();
-    FAIL() << "Expected std::out_of_range";
-  } catch (const std::out_of_range& e) {
-    EXPECT_STREQ("Stack is empty", e.what());
-  } catch (...) {
-    FAIL() << "Expected std::out_of_range, got another exception";
-  }
-}
-
 TEST(StackTest, PushNoThrow) {
   s21::stack<int> my_stack;
-  EXPECT_NO_THROW(my_stack.push(42););
+  EXPECT_NO_THROW(my_stack.push(42));
 }
 
 TEST(StackTest, DestructorNoThrow) {
@@ -206,6 +171,28 @@ TEST(StackTest, DestructorNoThrow) {
   temp_stack.push(1);
   temp_stack.push(2);
   EXPECT_NO_THROW({ s21::stack<int> another_stack = std::move(temp_stack); });
+}
+
+TEST(StackTest, MoveAssignmentOperatorWithNonEmptyDestination) {
+  s21::stack<int> stack_to_move;
+  stack_to_move.push(1);
+  stack_to_move.push(2);
+  stack_to_move.push(3);
+
+  s21::stack<int> assign_move_stack;
+  assign_move_stack.push(10);
+  assign_move_stack.push(20);
+  assign_move_stack = std::move(stack_to_move); 
+
+  s21::stack<int> temp_assign_move_stack = assign_move_stack;
+  std::vector<int> result;
+  while (!temp_assign_move_stack.empty()) {
+    result.push_back(temp_assign_move_stack.top());
+    temp_assign_move_stack.pop();
+  }
+  std::vector<int> expected = {3, 2, 1};
+  ASSERT_EQ(result, expected);
+  ASSERT_EQ(0, stack_to_move.size());
 }
 
 int main(int argc, char** argv) {

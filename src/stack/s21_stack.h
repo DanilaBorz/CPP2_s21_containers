@@ -1,8 +1,6 @@
 #ifndef S21_STACK_H_
 #define S21_STACK_H_
 
-#include <iostream>
-
 namespace s21 {
 template <typename T>
 class stack {
@@ -28,7 +26,7 @@ class stack {
   stack(std::initializer_list<value_type> const& items);
   stack(const stack& s);
   stack(stack&& s) noexcept;
-  ~stack();
+  ~stack() noexcept;
 
   stack& operator=(const stack& s);
   stack& operator=(stack&& s) noexcept;
@@ -37,7 +35,7 @@ class stack {
   size_type size() const noexcept;
   const_reference top() const;
   void push(const_reference value);
-  void pop();
+  void pop() noexcept;
   void swap(stack& other) noexcept;
 };
 }  // namespace s21
