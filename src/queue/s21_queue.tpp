@@ -9,7 +9,7 @@ template <typename T>
 queue<T>::Node::Node(const_reference val, Node* n) : data(val), next(n) {}
 
 template <typename T>
-queue<T>::queue() : head_(nullptr), tail_(nullptr), size_(0) {}
+queue<T>::queue() noexcept : head_(nullptr), tail_(nullptr), size_(0) {}
 
 template <typename T>
 queue<T>::queue(std::initializer_list<value_type> const& items) : queue() {
@@ -36,10 +36,14 @@ queue<T>::queue(queue&& q) noexcept
 }
 
 template <typename T>
-queue<T>::~queue() {
-  while (!empty()) {
-    pop();
+queue<T>::~queue() noexcept {
+  while (head_) {
+    Node* tmp = head_;
+    head_ = head_->next;
+    delete tmp;
   }
+  tail_ = nullptr;
+  size_ = 0;
 }
 
 template <typename T>
@@ -54,7 +58,11 @@ queue<T>& queue<T>::operator=(const queue& q) {
 template <typename T>
 queue<T>& queue<T>::operator=(queue&& q) noexcept {
   if (this != &q) {
-    while (!empty()) pop();
+    while (head_) {
+      Node* tmp = head_;
+      head_ = head_->next;
+      delete tmp;
+    }
     head_ = q.head_;
     tail_ = q.tail_;
     size_ = q.size_;
@@ -66,14 +74,12 @@ queue<T>& queue<T>::operator=(queue&& q) noexcept {
 }
 
 template <typename T>
-typename queue<T>::const_reference queue<T>::front() const {
-  if (empty()) throw std::out_of_range("Queue is empty");
+typename queue<T>::const_reference queue<T>::front() const noexcept {
   return head_->data;
 }
 
 template <typename T>
-typename queue<T>::const_reference queue<T>::back() const {
-  if (empty()) throw std::out_of_range("Queue is empty");
+typename queue<T>::const_reference queue<T>::back() const noexcept {
   return tail_->data;
 }
 
@@ -100,16 +106,12 @@ void queue<T>::push(const_reference value) {
 }
 
 template <typename T>
-void queue<T>::pop() {
-  if (empty()) throw std::out_of_range("Queue is empty");
-
+void queue<T>::pop() noexcept {
   Node* tmp = head_;
   head_ = head_->next;
-
-  if (head_ == nullptr) {
+  if (!head_) {
     tail_ = nullptr;
   }
-
   delete tmp;
   --size_;
 }

@@ -11,9 +11,6 @@ vector<T>::vector() : data_(nullptr), size_(0), capacity_(0) {}
 template <typename T>
 vector<T>::vector(size_type n)
     : data_(n ? new value_type[n] : nullptr), size_(n), capacity_(n) {
-  if (data_ == nullptr && n != 0) {
-    throw std::bad_alloc();
-  }
   for (size_type i = 0; i < n; ++i) {
     data_[i] = T();
   }

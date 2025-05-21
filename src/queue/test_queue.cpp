@@ -18,7 +18,7 @@ TEST(QueueTest, InitializerList) {
     result.push_back(temp_queue.front());
     temp_queue.pop();
   }
-  std::vector<int> expected = {1, 2, 3, 4, 5};  // FIFO порядок
+  std::vector<int> expected = {1, 2, 3, 4, 5};
   ASSERT_EQ(result, expected);
 }
 
@@ -174,57 +174,6 @@ TEST(QueueTest, EmptyAfterMove) {
   ASSERT_TRUE(q2.empty());
 }
 
-TEST(QueueTest, FrontOnEmptyQueueThrows) {
-  s21::queue<int> empty_queue;
-  EXPECT_THROW({ empty_queue.front(); }, std::out_of_range);
-}
-
-TEST(QueueTest, FrontOnEmptyQueueExceptionMessage) {
-  s21::queue<int> empty_queue;
-  try {
-    empty_queue.front();
-    FAIL() << "Expected std::out_of_range";
-  } catch (const std::out_of_range& e) {
-    EXPECT_STREQ("Queue is empty", e.what());
-  } catch (...) {
-    FAIL() << "Expected std::out_of_range, got another exception";
-  }
-}
-
-TEST(QueueTest, BackOnEmptyQueueThrows) {
-  s21::queue<int> empty_queue;
-  EXPECT_THROW({ empty_queue.back(); }, std::out_of_range);
-}
-
-TEST(QueueTest, BackOnEmptyQueueExceptionMessage) {
-  s21::queue<int> empty_queue;
-  try {
-    empty_queue.back();
-    FAIL() << "Expected std::out_of_range";
-  } catch (const std::out_of_range& e) {
-    EXPECT_STREQ("Queue is empty", e.what());
-  } catch (...) {
-    FAIL() << "Expected std::out_of_range, got another exception";
-  }
-}
-
-TEST(QueueTest, PopOnEmptyQueueThrows) {
-  s21::queue<int> empty_queue;
-  EXPECT_THROW({ empty_queue.pop(); }, std::out_of_range);
-}
-
-TEST(QueueTest, PopOnEmptyQueueExceptionMessage) {
-  s21::queue<int> empty_queue;
-  try {
-    empty_queue.pop();
-    FAIL() << "Expected std::out_of_range";
-  } catch (const std::out_of_range& e) {
-    EXPECT_STREQ("Queue is empty", e.what());
-  } catch (...) {
-    FAIL() << "Expected std::out_of_range, got another exception";
-  }
-}
-
 TEST(QueueTest, PushNoThrow) {
   s21::queue<int> my_queue;
   EXPECT_NO_THROW(my_queue.push(42););
@@ -235,6 +184,39 @@ TEST(QueueTest, DestructorNoThrow) {
   temp_queue.push(1);
   temp_queue.push(2);
   EXPECT_NO_THROW({ s21::queue<int> another_queue = std::move(temp_queue); });
+}
+
+TEST(QueueTest, MoveAssignmentOperatorWithNonEmptyTarget) {
+    s21::queue<int> source;
+    source.push(10);
+    source.push(20);
+    source.push(30);
+
+    s21::queue<int> target;
+    target.push(5);
+    target.push(15);
+
+    target = std::move(source);
+
+    ASSERT_EQ(target.size(), 3u);
+    ASSERT_EQ(target.front(), 10);
+    ASSERT_EQ(target.back(), 30);
+
+    ASSERT_TRUE(source.empty());
+    ASSERT_EQ(source.size(), 0u);
+
+    std::vector<int> result;
+    while (!target.empty()) {
+        result.push_back(target.front());
+        target.pop();
+    }
+    std::vector<int> expected = {10, 20, 30};
+    ASSERT_EQ(result, expected);
+
+    s21::queue<int> another;
+    another = std::move(target);
+    ASSERT_TRUE(target.empty());
+    ASSERT_EQ(another.size(), 0u);
 }
 
 int main(int argc, char** argv) {

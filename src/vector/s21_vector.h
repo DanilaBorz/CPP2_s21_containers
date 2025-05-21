@@ -1,8 +1,6 @@
 #ifndef S21_VECTOR_H_
 #define S21_VECTOR_H_
 
-#include <iostream>
-
 namespace s21 {
 
 template <typename T>

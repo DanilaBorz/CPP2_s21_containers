@@ -16,7 +16,6 @@ class queue {
   struct Node {
     T data;
     Node* next;
-
     Node(const_reference val = T(), Node* n = nullptr);
   };
 
@@ -25,22 +24,21 @@ class queue {
   size_type size_;
 
  public:
-  queue();
+  queue() noexcept;
   queue(std::initializer_list<value_type> const& items);
   queue(const queue& q);
   queue(queue&& q) noexcept;
-  ~queue();
+  ~queue() noexcept;
 
   queue& operator=(const queue& q);
   queue& operator=(queue&& q) noexcept;
 
-  const_reference front() const;
-  const_reference back() const;
-
+  const_reference front() const noexcept;
+  const_reference back() const noexcept;
   bool empty() const noexcept;
   size_type size() const noexcept;
   void push(const_reference value);
-  void pop();
+  void pop() noexcept;
   void swap(queue& other) noexcept;
 };
 }  // namespace s21

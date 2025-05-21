@@ -267,6 +267,11 @@ TEST_F(S21VectorTest, ConstAtThrowsOutOfRange) {
   EXPECT_THROW(cempty.at(0), std::out_of_range);
 }
 
+TEST_F(S21VectorTest, ReserveMaxSize) {
+    const size_t max_size = vec.max_size();
+    EXPECT_THROW(vec.reserve(max_size + 1), std::length_error);
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
