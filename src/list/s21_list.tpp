@@ -464,6 +464,34 @@ void list<T>::sort() noexcept {
   tail_ = end_node_->prev;
 }
 
+// template <typename T>
+// template <typename... Args>
+// typename list<T>::iterator list<T>::insert_many(const_iterator pos, Args&&...
+// args) {
+//   for (auto& arg : {args...}) {
+//     insert(pos, arg);
+//   }
+//   return iterator(pos.base());
+// }
+
+// template <typename T>
+// template <typename... Args>
+// void list<T>::insert_many_back(Args&&... args) {
+//   for (auto& arg : {args...}) {
+//     push_back(arg);
+//   }
+//   return iterator(tail_);
+// }
+
+// template <typename T>
+// template <typename... Args>
+// void list<T>::insert_many_front(Args&&... args) {
+//   for (auto& arg : {args...}) {
+//     push_front(arg);
+//   }
+//   return iterator(head_);
+// }
+
 }  // namespace s21
 
 #endif  // S21_LIST_TPP_

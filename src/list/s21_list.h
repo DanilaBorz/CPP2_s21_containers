@@ -41,7 +41,6 @@ class list {
 
   list& operator=(list&& other) noexcept;
 
-  // Element access
   const_reference front() const noexcept;
   const_reference back() const noexcept;
 
@@ -71,6 +70,13 @@ class list {
   void reverse() noexcept;
   void unique();
   void sort() noexcept;
+
+  // template <typename... Args>
+  // iterator insert_many(const_iterator pos, Args&&... args);
+  // template <typename... Args>
+  // void insert_many_back(Args&&... args);
+  // template <typename... Args>
+  // void insert_many_front(Args&&... args);
 };
 
 template <typename T>
