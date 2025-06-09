@@ -71,12 +71,12 @@ class list {
   void unique();
   void sort() noexcept;
 
-  // template <typename... Args>
-  // iterator insert_many(const_iterator pos, Args&&... args);
-  // template <typename... Args>
-  // void insert_many_back(Args&&... args);
-  // template <typename... Args>
-  // void insert_many_front(Args&&... args);
+  template <typename... Args>
+  iterator insert_many(const_iterator pos, Args&&... args);
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
+  template <typename... Args>
+  void insert_many_front(Args&&... args);
 };
 
 template <typename T>

@@ -410,6 +410,135 @@ TEST(ListTest, ConstIteratorOperations) {
   EXPECT_FALSE(it != list.begin());
 }
 
+TEST(ListTest, InsertManyBegin) {
+  s21::list<int> s21_list = {3, 4, 5};
+  std::list<int> std_list = {3, 4, 5};
+
+  auto s21_it = s21_list.insert_many(s21_list.begin(), 1, 2);
+  auto std_it = std_list.insert(std_list.begin(), 2);
+  std_it = std_list.insert(std_list.begin(), 1);
+
+  CompareLists(s21_list, std_list);
+  EXPECT_EQ(*s21_it, 1);
+}
+
+TEST(ListTest, InsertManyMiddle) {
+  s21::list<int> s21_list = {1, 4, 5};
+  std::list<int> std_list = {1, 4, 5};
+
+  auto s21_it = s21_list.begin();
+  auto std_it = std_list.begin();
+  ++s21_it;
+  ++std_it;
+
+  s21_it = s21_list.insert_many(s21_it, 2, 3);
+  std_it = std_list.insert(std_it, 3);
+  std_it = std_list.insert(std_it, 2);
+
+  CompareLists(s21_list, std_list);
+  EXPECT_EQ(*s21_it, 2);
+}
+
+TEST(ListTest, InsertManyEnd) {
+  s21::list<int> s21_list = {1, 2, 3};
+  std::list<int> std_list = {1, 2, 3};
+
+  s21_list.insert_many(s21_list.end(), 4, 5);
+  std_list.insert(std_list.end(), 4);
+  std_list.insert(std_list.end(), 5);
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyEmptyList) {
+  s21::list<int> s21_list;
+  std::list<int> std_list;
+
+  auto s21_it = s21_list.insert_many(s21_list.begin(), 1, 2, 3);
+  std_list.insert(std_list.end(), {1, 2, 3});
+
+  CompareLists(s21_list, std_list);
+  auto std_it = std_list.begin();
+  EXPECT_EQ(*s21_it, *std_it);
+}
+
+TEST(ListTest, InsertManyNoArgs) {
+  s21::list<int> s21_list = {1, 2, 3};
+  std::list<int> std_list = {1, 2, 3};
+
+  auto s21_it = s21_list.insert_many(s21_list.begin());
+  auto std_it = std_list.begin();
+
+  CompareLists(s21_list, std_list);
+  EXPECT_EQ(s21_it == s21_list.begin(), std_it == std_list.begin());
+}
+
+TEST(ListTest, InsertManyBack) {
+  s21::list<int> s21_list = {1, 2};
+  std::list<int> std_list = {1, 2};
+
+  s21_list.insert_many_back(3, 4, 5);
+  std_list.push_back(3);
+  std_list.push_back(4);
+  std_list.push_back(5);
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyBackEmptyList) {
+  s21::list<int> s21_list;
+  std::list<int> std_list;
+
+  s21_list.insert_many_back(1, 2, 3);
+  std_list.push_back(1);
+  std_list.push_back(2);
+  std_list.push_back(3);
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyBackNoArgs) {
+  s21::list<int> s21_list = {1, 2, 3};
+  std::list<int> std_list = {1, 2, 3};
+
+  s21_list.insert_many_back();
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyFront) {
+  s21::list<int> s21_list = {4, 5};
+  std::list<int> std_list = {4, 5};
+
+  s21_list.insert_many_front(1, 2, 3);
+  std_list.push_front(3);
+  std_list.push_front(2);
+  std_list.push_front(1);
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyFrontEmptyList) {
+  s21::list<int> s21_list;
+  std::list<int> std_list;
+
+  s21_list.insert_many_front(1, 2, 3);
+  std_list.push_front(3);
+  std_list.push_front(2);
+  std_list.push_front(1);
+
+  CompareLists(s21_list, std_list);
+}
+
+TEST(ListTest, InsertManyFrontNoArgs) {
+  s21::list<int> s21_list = {1, 2, 3};
+  std::list<int> std_list = {1, 2, 3};
+
+  s21_list.insert_many_front();
+
+  CompareLists(s21_list, std_list);
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

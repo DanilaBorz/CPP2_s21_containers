@@ -464,33 +464,60 @@ void list<T>::sort() noexcept {
   tail_ = end_node_->prev;
 }
 
-// template <typename T>
-// template <typename... Args>
-// typename list<T>::iterator list<T>::insert_many(const_iterator pos, Args&&...
-// args) {
-//   for (auto& arg : {args...}) {
-//     insert(pos, arg);
-//   }
-//   return iterator(pos.base());
-// }
+template <typename T>
+template <typename... Args>
+typename list<T>::iterator list<T>::insert_many(const_iterator pos,
+                                                Args&&... args) {
+  Node* pos_node = const_cast<Node*>(pos.base());
+  Node* first_new_node = nullptr;
+  Node* last_new_node = nullptr;
+  Node* prev_node = pos_node->prev;
 
-// template <typename T>
-// template <typename... Args>
-// void list<T>::insert_many_back(Args&&... args) {
-//   for (auto& arg : {args...}) {
-//     push_back(arg);
-//   }
-//   return iterator(tail_);
-// }
+  if constexpr (sizeof...(Args) == 0) {
+    return iterator(pos_node);
+  } else {
+    T values[] = {std::forward<Args>(args)...};
+    size_t count = sizeof...(Args);
 
-// template <typename T>
-// template <typename... Args>
-// void list<T>::insert_many_front(Args&&... args) {
-//   for (auto& arg : {args...}) {
-//     push_front(arg);
-//   }
-//   return iterator(head_);
-// }
+    for (size_t i = 0; i < count; ++i) {
+      Node* new_node = new Node(values[i], pos_node, prev_node);
+      if (!first_new_node) {
+        first_new_node = new_node;
+      }
+      if (prev_node != end_node_) {
+        prev_node->next = new_node;
+      } else {
+        head_ = new_node;
+      }
+      prev_node = new_node;
+      last_new_node = new_node;
+      ++size_;
+    }
+
+    if (last_new_node) {
+      last_new_node->next = pos_node;
+      pos_node->prev = last_new_node;
+      if (first_new_node->prev == end_node_) {
+        head_ = first_new_node;
+        end_node_->next = head_;
+      }
+    }
+
+    return iterator(first_new_node);
+  }
+}
+
+template <typename T>
+template <typename... Args>
+void list<T>::insert_many_back(Args&&... args) {
+  insert_many(end(), std::forward<Args>(args)...);
+}
+
+template <typename T>
+template <typename... Args>
+void list<T>::insert_many_front(Args&&... args) {
+  insert_many(begin(), std::forward<Args>(args)...);
+}
 
 }  // namespace s21
 
