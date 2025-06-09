@@ -254,6 +254,38 @@ void vector<T>::swap(vector& other) noexcept {
   std::swap(capacity_, other.capacity_);
 }
 
+template <typename T>
+template <typename... Args>
+typename vector<T>::iterator vector<T>::insert_many(const_iterator pos,
+                                                    Args&&... args) {
+  size_type offset = pos - begin();
+  size_type new_elements = sizeof...(args);
+
+  if (size_ + new_elements > capacity_) {
+    reserve(size_ + new_elements);
+  }
+
+  iterator insert_pos = begin() + offset;
+  std::move_backward(insert_pos, end(), end() + new_elements);
+
+  size_type i = 0;
+  ((*(insert_pos + i++) = std::forward<Args>(args)), ...);
+
+  size_ += new_elements;
+  return insert_pos;
+}
+
+template <typename T>
+template <typename... Args>
+void vector<T>::insert_many_back(Args&&... args) {
+  size_type new_elements = sizeof...(args);
+  if (size_ + new_elements > capacity_) {
+    reserve(size_ + new_elements);
+  }
+
+  (push_back(std::forward<Args>(args)), ...);
+}
+
 }  // namespace s21
 
 #endif  // S21_VECTOR_TPP_

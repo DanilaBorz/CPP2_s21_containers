@@ -25,9 +25,7 @@ array<T, N>::array(const array& other) {
 
 template <typename T, std::size_t N>
 array<T, N>::array(array&& other) noexcept {
-  for (size_type i = 0; i < N; ++i) {
-    data_[i] = std::move(other.data_[i]);
-  }
+  std::copy(other.data_, other.data_ + N, data_);
 }
 
 template <typename T, std::size_t N>
@@ -46,9 +44,7 @@ array<T, N>& array<T, N>::operator=(const array& other) {
 template <typename T, std::size_t N>
 array<T, N>& array<T, N>::operator=(array&& other) noexcept {
   if (this != &other) {
-    for (size_type i = 0; i < N; ++i) {
-      data_[i] = std::move(other.data_[i]);
-    }
+    std::copy(other.data_, other.data_ + N, data_);
   }
   return *this;
 }

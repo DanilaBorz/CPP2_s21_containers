@@ -37,6 +37,8 @@ class stack {
   void push(const_reference value);
   void pop() noexcept;
   void swap(stack& other) noexcept;
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
 };
 }  // namespace s21
 

@@ -1,8 +1,6 @@
 #ifndef S21_QUEUE_H_
 #define S21_QUEUE_H_
 
-#include <iostream>
-
 namespace s21 {
 template <typename T>
 class queue {
@@ -40,6 +38,9 @@ class queue {
   void push(const_reference value);
   void pop() noexcept;
   void swap(queue& other) noexcept;
+
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
 };
 }  // namespace s21
 

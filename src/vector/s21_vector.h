@@ -58,6 +58,11 @@ class vector {
   void push_back(const_reference value);
   void pop_back();
   void swap(vector& other) noexcept;
+
+  template <typename... Args>
+  iterator insert_many(const_iterator pos, Args&&... args);
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
 };
 
 }  // namespace s21

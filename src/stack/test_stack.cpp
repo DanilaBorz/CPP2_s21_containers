@@ -1,198 +1,298 @@
 #include <gtest/gtest.h>
+
+#include <stack>
+
 #include "s21_stack.h"
-#include <vector>
 
 TEST(StackTest, EmptyStackSize) {
-  s21::stack<int> empty_stack;
-  ASSERT_EQ(0, empty_stack.size());
-  ASSERT_TRUE(empty_stack.empty());
+  s21::stack<int> s21_stack;
+  std::stack<int> std_stack;
+
+  ASSERT_EQ(std_stack.size(), s21_stack.size());
+  ASSERT_EQ(std_stack.empty(), s21_stack.empty());
 }
 
 TEST(StackTest, InitializerList) {
-  s21::stack<int> init_stack = {1, 2, 3, 4, 5};
-  s21::stack<int> temp_stack = init_stack;
+  s21::stack<int> s21_stack = {1, 2, 3, 4, 5};
+  std::stack<int> std_stack({1, 2, 3, 4, 5});
+
+  while (!s21_stack.empty() && !std_stack.empty()) {
+    ASSERT_EQ(std_stack.top(), s21_stack.top());
+    std_stack.pop();
+    s21_stack.pop();
+  }
+  ASSERT_TRUE(s21_stack.empty() && std_stack.empty());
+}
+
+TEST(StackTest, PushTop) {
+  s21::stack<int> s21_stack;
+  std::stack<int> std_stack;
+
+  s21_stack.push(10);
+  std_stack.push(10);
+  ASSERT_EQ(std_stack.top(), s21_stack.top());
+
+  s21_stack.push(20);
+  std_stack.push(20);
+  ASSERT_EQ(std_stack.top(), s21_stack.top());
+
+  s21_stack.push(5);
+  std_stack.push(5);
+  ASSERT_EQ(std_stack.top(), s21_stack.top());
+}
+
+TEST(StackTest, SizeEmpty) {
+  s21::stack<int> s21_stack;
+  std::stack<int> std_stack;
+
+  s21_stack.push(10);
+  std_stack.push(10);
+  s21_stack.push(20);
+  std_stack.push(20);
+  s21_stack.push(5);
+  std_stack.push(5);
+
+  ASSERT_EQ(std_stack.size(), s21_stack.size());
+  ASSERT_EQ(std_stack.empty(), s21_stack.empty());
+}
+
+TEST(StackTest, Pop) {
+  s21::stack<int> s21_stack;
+  std::stack<int> std_stack;
+
+  s21_stack.push(10);
+  std_stack.push(10);
+  s21_stack.push(20);
+  std_stack.push(20);
+  s21_stack.push(5);
+  std_stack.push(5);
+
+  s21_stack.pop();
+  std_stack.pop();
+  ASSERT_EQ(std_stack.top(), s21_stack.top());
+  ASSERT_EQ(std_stack.size(), s21_stack.size());
+
+  s21_stack.pop();
+  std_stack.pop();
+  ASSERT_EQ(std_stack.top(), s21_stack.top());
+  ASSERT_EQ(std_stack.size(), s21_stack.size());
+
+  s21_stack.pop();
+  std_stack.pop();
+  ASSERT_EQ(std_stack.size(), s21_stack.size());
+  ASSERT_EQ(std_stack.empty(), s21_stack.empty());
+}
+
+TEST(StackTest, CopyConstructor) {
+  s21::stack<int> s21_stack_to_copy;
+  std::stack<int> std_stack_to_copy;
+
+  s21_stack_to_copy.push(1);
+  std_stack_to_copy.push(1);
+  s21_stack_to_copy.push(2);
+  std_stack_to_copy.push(2);
+  s21_stack_to_copy.push(3);
+  std_stack_to_copy.push(3);
+
+  s21::stack<int> s21_copied_stack = s21_stack_to_copy;
+  std::stack<int> std_copied_stack = std_stack_to_copy;
+
+  while (!s21_copied_stack.empty() && !std_copied_stack.empty()) {
+    ASSERT_EQ(std_copied_stack.top(), s21_copied_stack.top());
+    std_copied_stack.pop();
+    s21_copied_stack.pop();
+  }
+  ASSERT_TRUE(s21_copied_stack.empty() && std_copied_stack.empty());
+}
+
+TEST(StackTest, AssignmentOperator) {
+  s21::stack<int> s21_stack_to_copy;
+  std::stack<int> std_stack_to_copy;
+
+  s21_stack_to_copy.push(1);
+  std_stack_to_copy.push(1);
+  s21_stack_to_copy.push(2);
+  std_stack_to_copy.push(2);
+  s21_stack_to_copy.push(3);
+  std_stack_to_copy.push(3);
+
+  s21::stack<int> s21_assign_stack;
+  std::stack<int> std_assign_stack;
+  s21_assign_stack = s21_stack_to_copy;
+  std_assign_stack = std_stack_to_copy;
+
+  while (!s21_assign_stack.empty() && !std_assign_stack.empty()) {
+    ASSERT_EQ(std_assign_stack.top(), s21_assign_stack.top());
+    std_assign_stack.pop();
+    s21_assign_stack.pop();
+  }
+  ASSERT_TRUE(s21_assign_stack.empty() && std_assign_stack.empty());
+}
+
+TEST(StackTest, MoveConstructor) {
+  s21::stack<int> s21_stack_to_move;
+  std::stack<int> std_stack_to_move;
+
+  s21_stack_to_move.push(1);
+  std_stack_to_move.push(1);
+  s21_stack_to_move.push(2);
+  std_stack_to_move.push(2);
+  s21_stack_to_move.push(3);
+  std_stack_to_move.push(3);
+
+  s21::stack<int> s21_moved_stack = std::move(s21_stack_to_move);
+  std::stack<int> std_moved_stack = std::move(std_stack_to_move);
+
+  while (!s21_moved_stack.empty() && !std_moved_stack.empty()) {
+    ASSERT_EQ(std_moved_stack.top(), s21_moved_stack.top());
+    std_moved_stack.pop();
+    s21_moved_stack.pop();
+  }
+  ASSERT_TRUE(s21_moved_stack.empty() && std_moved_stack.empty());
+  ASSERT_EQ(0, s21_stack_to_move.size());
+  ASSERT_EQ(0, std_stack_to_move.size());
+}
+TEST(StackTest, MoveAssignmentOperator) {
+  s21::stack<int> s21_stack_to_move;
+  std::stack<int> std_stack_to_move;
+
+  s21_stack_to_move.push(1);
+  std_stack_to_move.push(1);
+  s21_stack_to_move.push(2);
+  std_stack_to_move.push(2);
+  s21_stack_to_move.push(3);
+  std_stack_to_move.push(3);
+
+  s21::stack<int> s21_assign_move_stack;
+  std::stack<int> std_assign_move_stack;
+  s21_assign_move_stack = std::move(s21_stack_to_move);
+  std_assign_move_stack = std::move(std_stack_to_move);
+
+  while (!s21_assign_move_stack.empty() && !std_assign_move_stack.empty()) {
+    ASSERT_EQ(std_assign_move_stack.top(), s21_assign_move_stack.top());
+    std_assign_move_stack.pop();
+    s21_assign_move_stack.pop();
+  }
+  ASSERT_TRUE(s21_assign_move_stack.empty() && std_assign_move_stack.empty());
+  ASSERT_EQ(0, s21_stack_to_move.size());
+  ASSERT_EQ(0, std_stack_to_move.size());
+}
+
+TEST(StackTest, Swap) {
+  s21::stack<int> s21_stack1;
+  std::stack<int> std_stack1;
+  s21_stack1.push(1);
+  std_stack1.push(1);
+  s21_stack1.push(2);
+  std_stack1.push(2);
+
+  s21::stack<int> s21_stack2;
+  std::stack<int> std_stack2;
+  s21_stack2.push(3);
+  std_stack2.push(3);
+  s21_stack2.push(4);
+  std_stack2.push(4);
+  s21_stack2.push(5);
+  std_stack2.push(5);
+
+  s21_stack1.swap(s21_stack2);
+  std_stack1.swap(std_stack2);
+
+  while (!s21_stack1.empty() && !std_stack1.empty()) {
+    ASSERT_EQ(std_stack1.top(), s21_stack1.top());
+    std_stack1.pop();
+    s21_stack1.pop();
+  }
+  while (!s21_stack2.empty() && !std_stack2.empty()) {
+    ASSERT_EQ(std_stack2.top(), s21_stack2.top());
+    std_stack2.pop();
+    s21_stack2.pop();
+  }
+  ASSERT_TRUE(s21_stack1.empty() && std_stack1.empty());
+  ASSERT_TRUE(s21_stack2.empty() && std_stack2.empty());
+}
+
+TEST(StackTest, PushNoThrow) {
+  s21::stack<int> s21_stack;
+  std::stack<int> std_stack;
+  EXPECT_NO_THROW(s21_stack.push(42));
+  EXPECT_NO_THROW(std_stack.push(42));
+}
+
+TEST(StackTest, DestructorNoThrow) {
+  s21::stack<int> s21_temp_stack;
+  std::stack<int> std_temp_stack;
+  s21_temp_stack.push(1);
+  std_temp_stack.push(1);
+  s21_temp_stack.push(2);
+  std_temp_stack.push(2);
+  EXPECT_NO_THROW(
+      { s21::stack<int> s21_another_stack = std::move(s21_temp_stack); });
+  EXPECT_NO_THROW(
+      { std::stack<int> std_another_stack = std::move(std_temp_stack); });
+}
+
+TEST(StackTest, MoveAssignmentOperatorWithNonEmptyDestination) {
+  s21::stack<int> s21_stack_to_move;
+  std::stack<int> std_stack_to_move;
+  s21_stack_to_move.push(1);
+  std_stack_to_move.push(1);
+  s21_stack_to_move.push(2);
+  std_stack_to_move.push(2);
+  s21_stack_to_move.push(3);
+  std_stack_to_move.push(3);
+
+  s21::stack<int> s21_assign_move_stack;
+  std::stack<int> std_assign_move_stack;
+  s21_assign_move_stack.push(10);
+  std_assign_move_stack.push(10);
+  s21_assign_move_stack.push(20);
+  std_assign_move_stack.push(20);
+  s21_assign_move_stack = std::move(s21_stack_to_move);
+  std_assign_move_stack = std::move(std_stack_to_move);
+
+  while (!s21_assign_move_stack.empty() && !std_assign_move_stack.empty()) {
+    ASSERT_EQ(std_assign_move_stack.top(), s21_assign_move_stack.top());
+    std_assign_move_stack.pop();
+    s21_assign_move_stack.pop();
+  }
+  ASSERT_TRUE(s21_assign_move_stack.empty() && std_assign_move_stack.empty());
+  ASSERT_EQ(0, s21_stack_to_move.size());
+  ASSERT_EQ(0, std_stack_to_move.size());
+}
+
+TEST(StackTest, InsertManyBack) {
+  s21::stack<int> s;
+  s.insert_many_back(1, 2, 3, 4, 5);
+
   std::vector<int> result;
-  while (!temp_stack.empty()) {
-    result.push_back(temp_stack.top());
-    temp_stack.pop();
+  while (!s.empty()) {
+    result.push_back(s.top());
+    s.pop();
   }
   std::vector<int> expected = {5, 4, 3, 2, 1};
   ASSERT_EQ(result, expected);
 }
 
-TEST(StackTest, PushTop) {
-  s21::stack<int> my_stack;
-  my_stack.push(10);
-  ASSERT_EQ(10, my_stack.top());
-  my_stack.push(20);
-  ASSERT_EQ(20, my_stack.top());
-  my_stack.push(5);
-  ASSERT_EQ(5, my_stack.top());
+TEST(StackTest, InsertManyBackEmpty) {
+  s21::stack<int> s;
+  s.insert_many_back();
+
+  ASSERT_TRUE(s.empty());
+  ASSERT_EQ(s.size(), 0u);
 }
 
-TEST(StackTest, SizeEmpty) {
-  s21::stack<int> my_stack;
-  my_stack.push(10);
-  my_stack.push(20);
-  my_stack.push(5);
-  ASSERT_EQ(3, my_stack.size());
-  ASSERT_FALSE(my_stack.empty());
-}
+TEST(StackTest, InsertManyBackMixedTypes) {
+  s21::stack<double> s;
+  s.insert_many_back(1, 2.5, 3, 4.7, 5);
 
-TEST(StackTest, Pop) {
-  s21::stack<int> my_stack;
-  my_stack.push(10);
-  my_stack.push(20);
-  my_stack.push(5);
-
-  my_stack.pop();
-  ASSERT_EQ(20, my_stack.top());
-  ASSERT_EQ(2, my_stack.size());
-
-  my_stack.pop();
-  ASSERT_EQ(10, my_stack.top());
-  ASSERT_EQ(1, my_stack.size());
-
-  my_stack.pop();
-  ASSERT_EQ(0, my_stack.size());
-  ASSERT_TRUE(my_stack.empty());
-}
-
-TEST(StackTest, CopyConstructor) {
-  s21::stack<int> stack_to_copy;
-  stack_to_copy.push(1);
-  stack_to_copy.push(2);
-  stack_to_copy.push(3);
-
-  s21::stack<int> copied_stack = stack_to_copy;
-  s21::stack<int> temp_copied_stack = copied_stack;
-  std::vector<int> result;
-  while (!temp_copied_stack.empty()) {
-    result.push_back(temp_copied_stack.top());
-    temp_copied_stack.pop();
+  std::vector<double> result;
+  while (!s.empty()) {
+    result.push_back(s.top());
+    s.pop();
   }
-  std::vector<int> expected = {3, 2, 1};
+  std::vector<double> expected = {5.0, 4.7, 3.0, 2.5, 1.0};
   ASSERT_EQ(result, expected);
-}
-
-TEST(StackTest, AssignmentOperator) {
-  s21::stack<int> stack_to_copy;
-  stack_to_copy.push(1);
-  stack_to_copy.push(2);
-  stack_to_copy.push(3);
-
-  s21::stack<int> assign_stack;
-  assign_stack = stack_to_copy;
-  s21::stack<int> temp_assigned_stack = assign_stack;
-  std::vector<int> result;
-  while (!temp_assigned_stack.empty()) {
-    result.push_back(temp_assigned_stack.top());
-    temp_assigned_stack.pop();
-  }
-  std::vector<int> expected = {3, 2, 1};
-  ASSERT_EQ(result, expected);
-}
-
-TEST(StackTest, MoveConstructor) {
-  s21::stack<int> stack_to_move;
-  stack_to_move.push(1);
-  stack_to_move.push(2);
-  stack_to_move.push(3);
-
-  s21::stack<int> moved_stack = std::move(stack_to_move);
-  s21::stack<int> temp_moved_stack = moved_stack;
-  std::vector<int> result;
-  while (!temp_moved_stack.empty()) {
-    result.push_back(temp_moved_stack.top());
-    temp_moved_stack.pop();
-  }
-  std::vector<int> expected = {3, 2, 1};
-  ASSERT_EQ(result, expected);
-  ASSERT_EQ(0, stack_to_move.size());
-}
-
-TEST(StackTest, MoveAssignmentOperator) {
-  s21::stack<int> stack_to_move;
-  stack_to_move.push(1);
-  stack_to_move.push(2);
-  stack_to_move.push(3);
-
-  s21::stack<int> assign_move_stack;
-  assign_move_stack = std::move(stack_to_move);
-  s21::stack<int> temp_assign_move_stack = assign_move_stack;
-  std::vector<int> result;
-  while (!temp_assign_move_stack.empty()) {
-    result.push_back(temp_assign_move_stack.top());
-    temp_assign_move_stack.pop();
-  }
-  std::vector<int> expected = {3, 2, 1};
-  ASSERT_EQ(result, expected);
-  ASSERT_EQ(0, stack_to_move.size());
-}
-
-TEST(StackTest, Swap) {
-  s21::stack<int> stack1;
-  stack1.push(1);
-  stack1.push(2);
-
-  s21::stack<int> stack2;
-  stack2.push(3);
-  stack2.push(4);
-  stack2.push(5);
-
-  stack1.swap(stack2);
-
-  s21::stack<int> temp_stack1 = stack1;
-  std::vector<int> result1;
-  while (!temp_stack1.empty()) {
-    result1.push_back(temp_stack1.top());
-    temp_stack1.pop();
-  }
-  std::vector<int> expected1 = {5, 4, 3};
-  ASSERT_EQ(result1, expected1);
-
-  s21::stack<int> temp_stack2 = stack2;
-  std::vector<int> result2;
-  while (!temp_stack2.empty()) {
-    result2.push_back(temp_stack2.top());
-    temp_stack2.pop();
-  }
-  std::vector<int> expected2 = {2, 1};
-  ASSERT_EQ(result2, expected2);
-}
-
-TEST(StackTest, PushNoThrow) {
-  s21::stack<int> my_stack;
-  EXPECT_NO_THROW(my_stack.push(42));
-}
-
-TEST(StackTest, DestructorNoThrow) {
-  s21::stack<int> temp_stack;
-  temp_stack.push(1);
-  temp_stack.push(2);
-  EXPECT_NO_THROW({ s21::stack<int> another_stack = std::move(temp_stack); });
-}
-
-TEST(StackTest, MoveAssignmentOperatorWithNonEmptyDestination) {
-  s21::stack<int> stack_to_move;
-  stack_to_move.push(1);
-  stack_to_move.push(2);
-  stack_to_move.push(3);
-
-  s21::stack<int> assign_move_stack;
-  assign_move_stack.push(10);
-  assign_move_stack.push(20);
-  assign_move_stack = std::move(stack_to_move); 
-
-  s21::stack<int> temp_assign_move_stack = assign_move_stack;
-  std::vector<int> result;
-  while (!temp_assign_move_stack.empty()) {
-    result.push_back(temp_assign_move_stack.top());
-    temp_assign_move_stack.pop();
-  }
-  std::vector<int> expected = {3, 2, 1};
-  ASSERT_EQ(result, expected);
-  ASSERT_EQ(0, stack_to_move.size());
 }
 
 int main(int argc, char** argv) {

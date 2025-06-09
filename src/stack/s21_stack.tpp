@@ -107,6 +107,13 @@ void stack<T>::swap(stack& other) noexcept {
   std::swap(head_, other.head_);
   std::swap(size_, other.size_);
 }
+
+template <typename T>
+template <typename... Args>
+void stack<T>::insert_many_back(Args&&... args) {
+  (push(std::forward<Args>(args)), ...);
+}
+
 }  // namespace s21
 
 #endif  // S21_CONTAINERS_TPP_
