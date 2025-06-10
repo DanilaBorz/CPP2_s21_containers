@@ -1,9 +1,7 @@
-#include <gtest/gtest.h>
-
 #include <queue>
 #include <vector>
 
-#include "s21_queue.h"
+#include "tests.h"
 
 template <typename T>
 void CompareQueues(s21::queue<T>& s21_q, std::queue<T>& std_q) {

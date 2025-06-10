@@ -1,10 +1,8 @@
-#include <gtest/gtest.h>
-
 #include <vector>
 
-#include "s21_vector.h"
+#include "tests.h"
 
-class S21VectorTest : public ::testing::Test {
+class VectorTest : public ::testing::Test {
  protected:
   s21::vector<int> empty_vec;
   std::vector<int> std_empty_vec;
@@ -16,20 +14,20 @@ class S21VectorTest : public ::testing::Test {
   std::vector<std::string> std_str_vec{"one", "two", "three"};
 };
 
-TEST_F(S21VectorTest, DefaultConstructor) {
+TEST_F(VectorTest, DefaultConstructor) {
   EXPECT_EQ(empty_vec.size(), std_empty_vec.size());
   EXPECT_EQ(empty_vec.capacity(), std_empty_vec.capacity());
   EXPECT_EQ(empty_vec.empty(), std_empty_vec.empty());
 }
 
-TEST_F(S21VectorTest, InitializerListConstructor) {
+TEST_F(VectorTest, InitializerListConstructor) {
   EXPECT_EQ(vec.size(), std_vec.size());
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_EQ(vec[i], std_vec[i]);
   }
 }
 
-TEST_F(S21VectorTest, SizeConstructor) {
+TEST_F(VectorTest, SizeConstructor) {
   s21::vector<int> v(5);
   std::vector<int> std_v(5);
   EXPECT_EQ(v.size(), std_v.size());
@@ -39,7 +37,7 @@ TEST_F(S21VectorTest, SizeConstructor) {
   }
 }
 
-TEST_F(S21VectorTest, CopyConstructor) {
+TEST_F(VectorTest, CopyConstructor) {
   s21::vector<int> copy(vec);
   std::vector<int> std_copy(std_vec);
   EXPECT_EQ(copy.size(), std_copy.size());
@@ -48,7 +46,7 @@ TEST_F(S21VectorTest, CopyConstructor) {
   }
 }
 
-TEST_F(S21VectorTest, MoveConstructor) {
+TEST_F(VectorTest, MoveConstructor) {
   s21::vector<int> moved(std::move(vec));
   std::vector<int> std_moved(std::move(std_vec));
   EXPECT_EQ(moved.size(), std_moved.size());
@@ -56,7 +54,7 @@ TEST_F(S21VectorTest, MoveConstructor) {
   EXPECT_EQ(vec.capacity(), std_vec.capacity());
 }
 
-TEST_F(S21VectorTest, OperatorBrackets) {
+TEST_F(VectorTest, OperatorBrackets) {
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_EQ(vec[i], std_vec[i]);
   }
@@ -65,7 +63,7 @@ TEST_F(S21VectorTest, OperatorBrackets) {
   EXPECT_EQ(vec[0], std_vec[0]);
 }
 
-TEST_F(S21VectorTest, FrontBack) {
+TEST_F(VectorTest, FrontBack) {
   EXPECT_EQ(vec.front(), std_vec.front());
   EXPECT_EQ(vec.back(), std_vec.back());
   vec.front() = 10;
@@ -76,14 +74,14 @@ TEST_F(S21VectorTest, FrontBack) {
   EXPECT_EQ(vec.back(), std_vec.back());
 }
 
-TEST_F(S21VectorTest, Data) {
+TEST_F(VectorTest, Data) {
   EXPECT_EQ(*vec.data(), *std_vec.data());
   *vec.data() = 10;
   *std_vec.data() = 10;
   EXPECT_EQ(*vec.data(), *std_vec.data());
 }
 
-TEST_F(S21VectorTest, Iterators) {
+TEST_F(VectorTest, Iterators) {
   auto it = vec.begin();
   auto std_it = std_vec.begin();
   for (; it != vec.end() && std_it != std_vec.end(); ++it, ++std_it) {
@@ -97,7 +95,7 @@ TEST_F(S21VectorTest, Iterators) {
   EXPECT_EQ(sum, std_sum);
 }
 
-TEST_F(S21VectorTest, Reserve) {
+TEST_F(VectorTest, Reserve) {
   empty_vec.reserve(10);
   std_empty_vec.reserve(10);
   EXPECT_EQ(empty_vec.capacity(), std_empty_vec.capacity());
@@ -109,7 +107,7 @@ TEST_F(S21VectorTest, Reserve) {
   EXPECT_EQ(vec.capacity(), std_vec.capacity());
 }
 
-TEST_F(S21VectorTest, ShrinkToFit) {
+TEST_F(VectorTest, ShrinkToFit) {
   vec.pop_back();
   vec.pop_back();
   std_vec.pop_back();
@@ -120,14 +118,14 @@ TEST_F(S21VectorTest, ShrinkToFit) {
   EXPECT_EQ(vec.capacity(), std_vec.capacity());
 }
 
-TEST_F(S21VectorTest, Clear) {
+TEST_F(VectorTest, Clear) {
   vec.clear();
   std_vec.clear();
   EXPECT_EQ(vec.size(), std_vec.size());
   EXPECT_EQ(vec.capacity(), std_vec.capacity());
 }
 
-TEST_F(S21VectorTest, Insert) {
+TEST_F(VectorTest, Insert) {
   auto it = vec.insert(vec.begin() + 2, 10);
   auto std_it = std_vec.insert(std_vec.begin() + 2, 10);
   EXPECT_EQ(vec.size(), std_vec.size());
@@ -137,7 +135,7 @@ TEST_F(S21VectorTest, Insert) {
   }
 }
 
-TEST_F(S21VectorTest, Erase) {
+TEST_F(VectorTest, Erase) {
   vec.erase(vec.begin() + 2);
   std_vec.erase(std_vec.begin() + 2);
   EXPECT_EQ(vec.size(), std_vec.size());
@@ -146,7 +144,7 @@ TEST_F(S21VectorTest, Erase) {
   }
 }
 
-TEST_F(S21VectorTest, PushBack) {
+TEST_F(VectorTest, PushBack) {
   vec.push_back(6);
   std_vec.push_back(6);
   EXPECT_EQ(vec.size(), std_vec.size());
@@ -160,14 +158,14 @@ TEST_F(S21VectorTest, PushBack) {
   EXPECT_EQ(v.back(), std_v.back());
 }
 
-TEST_F(S21VectorTest, PopBack) {
+TEST_F(VectorTest, PopBack) {
   vec.pop_back();
   std_vec.pop_back();
   EXPECT_EQ(vec.size(), std_vec.size());
   EXPECT_EQ(vec.back(), std_vec.back());
 }
 
-TEST_F(S21VectorTest, Swap) {
+TEST_F(VectorTest, Swap) {
   s21::vector<int> v1{1, 2, 3};
   std::vector<int> std_v1{1, 2, 3};
   s21::vector<int> v2{4, 5, 6, 7};
@@ -185,7 +183,7 @@ TEST_F(S21VectorTest, Swap) {
   }
 }
 
-TEST_F(S21VectorTest, StringVector) {
+TEST_F(VectorTest, StringVector) {
   str_vec.push_back("four");
   std_str_vec.push_back("four");
   EXPECT_EQ(str_vec.size(), std_str_vec.size());
@@ -196,7 +194,7 @@ TEST_F(S21VectorTest, StringVector) {
   EXPECT_EQ(str_vec.back(), std_str_vec.back());
 }
 
-TEST_F(S21VectorTest, CopyAssignment) {
+TEST_F(VectorTest, CopyAssignment) {
   s21::vector<int> copy;
   std::vector<int> std_copy;
   copy = vec;
@@ -207,7 +205,7 @@ TEST_F(S21VectorTest, CopyAssignment) {
   }
 }
 
-TEST_F(S21VectorTest, MoveAssignment) {
+TEST_F(VectorTest, MoveAssignment) {
   s21::vector<int> moved;
   std::vector<int> std_moved;
   moved = std::move(vec);
@@ -217,7 +215,7 @@ TEST_F(S21VectorTest, MoveAssignment) {
   EXPECT_EQ(vec.capacity(), std_vec.capacity());
 }
 
-TEST_F(S21VectorTest, AtAccess) {
+TEST_F(VectorTest, AtAccess) {
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_EQ(vec.at(i), std_vec.at(i));
   }
@@ -226,14 +224,14 @@ TEST_F(S21VectorTest, AtAccess) {
   EXPECT_EQ(vec.at(2), std_vec.at(2));
 }
 
-TEST_F(S21VectorTest, AtThrowsOutOfRange) {
+TEST_F(VectorTest, AtThrowsOutOfRange) {
   EXPECT_THROW(vec.at(5), std::out_of_range);
   EXPECT_THROW(std_vec.at(5), std::out_of_range);
   EXPECT_THROW(empty_vec.at(0), std::out_of_range);
   EXPECT_THROW(std_empty_vec.at(0), std::out_of_range);
 }
 
-TEST_F(S21VectorTest, ConstAtAccess) {
+TEST_F(VectorTest, ConstAtAccess) {
   const s21::vector<int>& cvec = vec;
   const std::vector<int>& cstd_vec = std_vec;
   for (size_t i = 0; i < vec.size(); ++i) {
@@ -241,7 +239,7 @@ TEST_F(S21VectorTest, ConstAtAccess) {
   }
 }
 
-TEST_F(S21VectorTest, ConstAtThrowsOutOfRange) {
+TEST_F(VectorTest, ConstAtThrowsOutOfRange) {
   const s21::vector<int>& cvec = vec;
   const std::vector<int>& cstd_vec = std_vec;
   const s21::vector<int>& cempty = empty_vec;
@@ -252,12 +250,12 @@ TEST_F(S21VectorTest, ConstAtThrowsOutOfRange) {
   EXPECT_THROW(cstd_empty.at(0), std::out_of_range);
 }
 
-TEST_F(S21VectorTest, ReserveMaxSize) {
+TEST_F(VectorTest, ReserveMaxSize) {
   EXPECT_THROW(vec.reserve(vec.max_size() + 1), std::length_error);
   EXPECT_THROW(std_vec.reserve(std_vec.max_size() + 1), std::length_error);
 }
 
-TEST_F(S21VectorTest, ShrinkToFitEmptyVector) {
+TEST_F(VectorTest, ShrinkToFitEmptyVector) {
   s21::vector<int> v;
   std::vector<int> std_v;
 
@@ -277,7 +275,7 @@ TEST_F(S21VectorTest, ShrinkToFitEmptyVector) {
   EXPECT_EQ(v.capacity(), std_v.capacity());
 }
 
-TEST_F(S21VectorTest, ShrinkToFitAfterClear) {
+TEST_F(VectorTest, ShrinkToFitAfterClear) {
   s21::vector<int> v{1, 2, 3};
   std::vector<int> std_v{1, 2, 3};
 
@@ -300,7 +298,7 @@ TEST_F(S21VectorTest, ShrinkToFitAfterClear) {
   EXPECT_EQ(v.capacity(), std_v.capacity());
 }
 
-TEST_F(S21VectorTest, InsertManyBack) {
+TEST_F(VectorTest, InsertManyBack) {
   vec.insert_many_back(6, 7, 8);
   EXPECT_EQ(vec.size(), 8);
   EXPECT_EQ(vec[5], 6);
@@ -315,12 +313,12 @@ TEST_F(S21VectorTest, InsertManyBack) {
   EXPECT_EQ(v[2], "c");
 }
 
-TEST_F(S21VectorTest, InsertManyBackEmpty) {
+TEST_F(VectorTest, InsertManyBackEmpty) {
   empty_vec.insert_many_back();
   EXPECT_EQ(empty_vec.size(), 0);
 }
 
-TEST_F(S21VectorTest, InsertMany) {
+TEST_F(VectorTest, InsertMany) {
   auto it = vec.insert_many(vec.begin() + 2, 10, 20, 30);
   EXPECT_EQ(vec.size(), 8);
   EXPECT_EQ(*it, 10);
@@ -337,7 +335,7 @@ TEST_F(S21VectorTest, InsertMany) {
   EXPECT_EQ(v[3], "b");
 }
 
-TEST_F(S21VectorTest, InsertManyAtEnd) {
+TEST_F(VectorTest, InsertManyAtEnd) {
   auto it = vec.insert_many(vec.end(), 6, 7, 8);
   EXPECT_EQ(vec.size(), 8);
   EXPECT_EQ(*it, 6);
@@ -346,7 +344,7 @@ TEST_F(S21VectorTest, InsertManyAtEnd) {
   EXPECT_EQ(vec[7], 8);
 }
 
-TEST_F(S21VectorTest, InsertManyEmpty) {
+TEST_F(VectorTest, InsertManyEmpty) {
   empty_vec.insert_many(empty_vec.begin());
   EXPECT_EQ(empty_vec.size(), 0);
 }

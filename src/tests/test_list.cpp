@@ -1,8 +1,6 @@
-#include <gtest/gtest.h>
-
 #include <list>
 
-#include "s21_list.h"
+#include "tests.h"
 
 template <typename T>
 void CompareLists(const s21::list<T>& s21_list, const std::list<T>& std_list) {

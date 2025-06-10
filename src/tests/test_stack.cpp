@@ -1,8 +1,6 @@
-#include <gtest/gtest.h>
-
 #include <stack>
 
-#include "s21_stack.h"
+#include "tests.h"
 
 TEST(StackTest, EmptyStackSize) {
   s21::stack<int> s21_stack;

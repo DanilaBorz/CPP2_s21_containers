@@ -1,8 +1,6 @@
-#include <gtest/gtest.h>
-
 #include <array>
 
-#include "s21_array.h"
+#include "tests.h"
 
 template <typename T, std::size_t N>
 void compare_arrays(const s21::array<T, N>& s21_arr,
