@@ -4,9 +4,9 @@ GTEST_FLAGS = -lgtest -lgtest_main -pthread
 AR = ar
 ARFLAGS = rcs
 LIB_NAME = s21_containers.a
-LIB_HEADERS = vector/s21_vector.h list/s21_list.h stack/s21_stack.h queue/s21_queue.h array/s21_array.h
-TEST_SRC = tests/test_stack.cpp tests/test_queue.cpp tests/test_list.cpp tests/test_vector.cpp tests/test_array.cpp
-TEST_EXECUTABLES = test_stack test_queue test_list test_vector test_array
+LIB_HEADERS = vector/s21_vector.h list/s21_list.h stack/s21_stack.h queue/s21_queue.h array/s21_array.h map/s21_map.h set/s21_set.h multiset/s21_multiset.h
+TEST_SRC = tests/test_stack.cpp tests/test_queue.cpp tests/test_list.cpp tests/test_vector.cpp tests/test_array.cpp tests/test_map.cpp tests/test_multiset.cpp tests/test_set.cpp
+TEST_EXECUTABLES = test_stack test_queue test_list test_vector test_array test_map test_multiset test_set
 
 .PHONY: all lib test clean valgrind gcov_report
 
@@ -40,5 +40,9 @@ valgrind:
 
 gcov_report:
 	@mkdir -p coverage_report
-	@gcovr -r . --exclude="tests/.*" --exclude-branches-by-pattern='.*' --html --html-details -o coverage_report/coverage_report.html
+	@gcovr -r . \
+		--filter='.*\.tpp' \
+		--exclude="tests/.*" \
+		--exclude-branches-by-pattern='.*' \
+		--html --html-details -o coverage_report/coverage_report.html
 	@rm -rf *.gcda *.gcno
