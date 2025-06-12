@@ -1,5 +1,5 @@
-#include <map>
 #include "tests.h"
+#include <map>
 
 TEST(MapTest, DefaultConstructor) {
   s21::map<int, std::string> map;
@@ -135,7 +135,7 @@ TEST(MapMoveConstructorTest, SelfMoveAssignment) {
   s21::map<int, std::string> map;
   map.insert({1, "one"});
   map.insert({2, "two"});
-  s21::map<int, std::string>& map_ref = map;
+  s21::map<int, std::string> &map_ref = map;
   map = std::move(map_ref);
   EXPECT_GE(map.size(), size_t(0));
   if (map.size() > 0) {
@@ -203,7 +203,7 @@ TEST(MapAtTest, ConstVersion) {
   s21::map<int, std::string> map;
   map.insert({1, "one"});
   map.insert({2, "two"});
-  const auto& const_map = map;
+  const auto &const_map = map;
   EXPECT_EQ(const_map.at(1), "one");
   EXPECT_EQ(const_map.at(2), "two");
   EXPECT_THROW(const_map.at(3), std::out_of_range);
@@ -503,7 +503,7 @@ TEST(MapInsertTest, InsertMultiple) {
 TEST(MapInsertTest, InsertFromAnotherMap) {
   s21::map<int, std::string> map1 = {{1, "one"}, {2, "two"}};
   s21::map<int, std::string> map2;
-  for (const auto& pair : map1) {
+  for (const auto &pair : map1) {
     map2.insert(pair);
   }
   EXPECT_EQ(map2.size(), 2u);
@@ -931,10 +931,10 @@ TEST(MapInsertTest, InsertWithDifferentValueTypes) {
 TEST(MapInsertTest, InsertWithCustomStructKey) {
   struct SimpleKey {
     int id;
-    bool operator<(const SimpleKey& other) const { return id < other.id; }
-    bool operator>(const SimpleKey& other) const { return id > other.id; }
-    bool operator==(const SimpleKey& other) const { return id == other.id; }
-    bool operator!=(const SimpleKey& other) const { return id != other.id; }
+    bool operator<(const SimpleKey &other) const { return id < other.id; }
+    bool operator>(const SimpleKey &other) const { return id > other.id; }
+    bool operator==(const SimpleKey &other) const { return id == other.id; }
+    bool operator!=(const SimpleKey &other) const { return id != other.id; }
   };
   s21::map<SimpleKey, std::string> m;
   m.insert({{1}, "first"});
@@ -944,7 +944,421 @@ TEST(MapInsertTest, InsertWithCustomStructKey) {
   EXPECT_EQ(m.at({2}), "second");
 }
 
-int main(int argc, char** argv) {
+TEST(MapTest, InsertRebalance) {
+  s21::map<int, std::string> m;
+  std::map<int, std::string> std_m;
+
+  m.insert({10, "ten"});
+  m.insert({20, "twenty"});
+  m.insert({30, "thirty"});
+
+  std_m.insert({10, "ten"});
+  std_m.insert({20, "twenty"});
+  std_m.insert({30, "thirty"});
+
+  auto it = m.begin();
+  auto std_it = std_m.begin();
+
+  EXPECT_EQ(it->first, std_it->first);
+  ++it;
+  ++std_it;
+  EXPECT_EQ(it->first, std_it->first);
+  ++it;
+  ++std_it;
+  EXPECT_EQ(it->first, std_it->first);
+}
+
+TEST(MapTest, InsertRebalanceWithUncle) {
+  s21::map<int, std::string> m;
+
+  m.insert({50, "fifty"});
+  m.insert({30, "thirty"});
+  m.insert({70, "seventy"});
+  m.insert({20, "twenty"});
+
+  EXPECT_EQ(m.at(50), "fifty");
+  EXPECT_EQ(m.at(30), "thirty");
+  EXPECT_EQ(m.at(70), "seventy");
+  EXPECT_EQ(m.at(20), "twenty");
+
+  EXPECT_EQ(m.size(), static_cast<size_t>(4));
+
+  auto it = m.begin();
+  EXPECT_EQ(it->first, 20);
+  ++it;
+  EXPECT_EQ(it->first, 30);
+  ++it;
+  EXPECT_EQ(it->first, 50);
+  ++it;
+  EXPECT_EQ(it->first, 70);
+}
+
+TEST(MapTest, EraseRebalance) {
+  s21::map<int, std::string> m;
+
+  m.insert({50, "fifty"});
+  m.insert({30, "thirty"});
+  m.insert({70, "seventy"});
+  m.insert({20, "twenty"});
+  m.insert({40, "forty"});
+  m.insert({60, "sixty"});
+  m.insert({80, "eighty"});
+
+  size_t count = m.erase(20);
+
+  EXPECT_EQ(count, static_cast<size_t>(1));
+  EXPECT_FALSE(m.contains(20));
+  EXPECT_EQ(m.size(), static_cast<size_t>(6));
+
+  auto it = m.begin();
+  EXPECT_EQ(it->first, 30);
+  ++it;
+  EXPECT_EQ(it->first, 40);
+  ++it;
+  EXPECT_EQ(it->first, 50);
+  ++it;
+  EXPECT_EQ(it->first, 60);
+  ++it;
+  EXPECT_EQ(it->first, 70);
+  ++it;
+  EXPECT_EQ(it->first, 80);
+}
+
+TEST(MapTest, RotateLeftRightOperations) {
+  s21::map<int, std::string> m;
+
+  m.insert({50, "fifty"});
+  m.insert({30, "thirty"});
+  m.insert({70, "seventy"});
+  m.insert({20, "twenty"});
+  m.insert({40, "forty"});
+  m.insert({60, "sixty"});
+  m.insert({80, "eighty"});
+  m.insert({10, "ten"});
+  m.insert({90, "ninety"});
+
+  for (int i : {10, 20, 30, 40, 50, 60, 70, 80, 90}) {
+    EXPECT_TRUE(m.contains(i));
+  }
+
+  EXPECT_EQ(m.size(), static_cast<size_t>(9));
+
+  int prev = 0;
+  for (const auto &pair : m) {
+    EXPECT_GT(pair.first, prev);
+    prev = pair.first;
+  }
+}
+
+TEST(MapTest, BlackRedRebalanceScenario) {
+  s21::map<int, std::string> m;
+
+  m.insert({50, "fifty"});
+  m.insert({30, "thirty"});
+  m.insert({70, "seventy"});
+  m.insert({20, "twenty"});
+  m.insert({40, "forty"});
+  m.insert({60, "sixty"});
+  m.insert({80, "eighty"});
+  m.insert({10, "ten"});
+  m.insert({25, "twenty-five"});
+
+  size_t count = m.erase(60);
+  EXPECT_EQ(count, static_cast<size_t>(1));
+
+  count = m.erase(80);
+  EXPECT_EQ(count, static_cast<size_t>(1));
+
+  EXPECT_EQ(m.size(), static_cast<size_t>(7));
+  for (int i : {10, 20, 25, 30, 40, 50, 70}) {
+    EXPECT_TRUE(m.contains(i));
+  }
+
+  auto it = m.begin();
+  EXPECT_EQ(it->first, 10);
+  ++it;
+  EXPECT_EQ(it->first, 20);
+  ++it;
+  EXPECT_EQ(it->first, 25);
+  ++it;
+  EXPECT_EQ(it->first, 30);
+  ++it;
+  EXPECT_EQ(it->first, 40);
+  ++it;
+  EXPECT_EQ(it->first, 50);
+  ++it;
+  EXPECT_EQ(it->first, 70);
+}
+
+TEST(MapTest, ComplexOperations) {
+  s21::map<int, std::string> m;
+  std::map<int, std::string> std_m;
+
+  for (int i = 1; i <= 100; ++i) {
+    int key = (i * 73) % 100 + 1;
+    m.insert({key, "value"});
+    std_m.insert({key, "value"});
+  }
+
+  EXPECT_EQ(m.size(), static_cast<size_t>(100));
+  EXPECT_EQ(m.size(), std_m.size());
+
+  for (const auto &pair : std_m) {
+    EXPECT_TRUE(m.contains(pair.first));
+  }
+
+  for (int i = 2; i <= 100; i += 2) {
+    m.erase(i);
+    std_m.erase(i);
+  }
+
+  EXPECT_EQ(m.size(), static_cast<size_t>(50));
+  EXPECT_EQ(m.size(), std_m.size());
+
+  auto it = m.begin();
+  auto std_it = std_m.begin();
+  while (it != m.end() && std_it != std_m.end()) {
+    EXPECT_EQ(it->first, std_it->first);
+    ++it;
+    ++std_it;
+  }
+}
+
+TEST(MapTest, IteratorConsistency) {
+  s21::map<int, std::string> m;
+  for (int i = 0; i < 100; i += 2) {
+    m.insert({i, std::to_string(i)});
+  }
+  auto it1 = m.begin();
+  for (; it1 != m.end() && it1->first != 10; ++it1) {
+  }
+  ASSERT_NE(it1, m.end());
+  auto it2 = m.begin();
+  for (; it2 != m.end() && it2->first != 20; ++it2) {
+  }
+  ASSERT_NE(it2, m.end());
+  auto it3 = m.begin();
+  for (; it3 != m.end() && it3->first != 30; ++it3) {
+  }
+  ASSERT_NE(it3, m.end());
+
+  for (int i = 1; i < 100; i += 2) {
+    m.insert({i, std::to_string(i)});
+  }
+
+  EXPECT_EQ(it1->first, 10);
+  EXPECT_EQ(it2->first, 20);
+  EXPECT_EQ(it3->first, 30);
+  EXPECT_EQ(it1->second, "10");
+  EXPECT_EQ(it2->second, "20");
+  EXPECT_EQ(it3->second, "30");
+
+  int prev = -1;
+  for (const auto &pair : m) {
+    EXPECT_GT(pair.first, prev);
+    prev = pair.first;
+  }
+}
+
+TEST(MapTest, ContainsEmptyMap) {
+  s21::map<int, std::string> map;
+  EXPECT_FALSE(map.contains(1));
+}
+
+TEST(MapTest, ContainsSingleElementFound) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  EXPECT_TRUE(map.contains(1));
+}
+
+TEST(MapTest, ContainsSingleElementNotFound) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  EXPECT_FALSE(map.contains(2));
+}
+
+TEST(MapTest, ContainsMultipleElements) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  map.insert({2, "два"});
+  map.insert({3, "три"});
+  EXPECT_TRUE(map.contains(2));
+  EXPECT_FALSE(map.contains(4));
+}
+
+TEST(MapTest, InsertManyEmptyMap) {
+  s21::map<int, std::string> map;
+  auto results =
+      map.insert_many(std::make_pair(1, "один"), std::make_pair(2, "два"));
+  EXPECT_EQ(results.size(), static_cast<size_t>(2));
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_EQ(map.size(), static_cast<size_t>(2));
+  EXPECT_TRUE(map.contains(1));
+  EXPECT_TRUE(map.contains(2));
+}
+
+TEST(MapTest, InsertManyDuplicateKeys) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto results = map.insert_many(std::make_pair(1, "один_новый"),
+                                 std::make_pair(2, "два"));
+  EXPECT_EQ(results.size(), static_cast<size_t>(2));
+  EXPECT_FALSE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_EQ(map.size(), static_cast<size_t>(2));
+  EXPECT_EQ(map.at(1), "один");
+  EXPECT_EQ(map.at(2), "два");
+}
+
+TEST(MapTest, InsertManyMultipleNewKeys) {
+  s21::map<int, std::string> map;
+  auto results =
+      map.insert_many(std::make_pair(1, "один"), std::make_pair(2, "два"),
+                      std::make_pair(3, "три"), std::make_pair(4, "четыре"));
+  EXPECT_EQ(results.size(), static_cast<size_t>(4));
+  for (size_t i = 0; i < results.size(); ++i) {
+    EXPECT_TRUE(results[i].second);
+  }
+  EXPECT_EQ(map.size(), static_cast<size_t>(4));
+  EXPECT_TRUE(map.contains(1));
+  EXPECT_TRUE(map.contains(2));
+  EXPECT_TRUE(map.contains(3));
+  EXPECT_TRUE(map.contains(4));
+}
+
+TEST(MapTest, InsertManyEmptyArgs) {
+  s21::map<int, std::string> map;
+  auto results = map.insert_many();
+  EXPECT_EQ(results.size(), static_cast<size_t>(0));
+  EXPECT_EQ(map.size(), static_cast<size_t>(0));
+}
+
+TEST(MapIteratorTest, DereferenceOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto it = map.begin();
+  auto &pair = *it;
+  EXPECT_EQ(pair.first, 1);
+  EXPECT_EQ(pair.second, "один");
+}
+
+TEST(MapIteratorTest, ArrowOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto it = map.begin();
+  EXPECT_EQ(it->first, 1);
+  EXPECT_EQ(it->second, "один");
+}
+
+TEST(MapIteratorTest, ArrowOperatorEndIterator) {
+  s21::map<int, std::string> map;
+  auto it = map.end();
+  EXPECT_THROW(it->first, std::out_of_range);
+}
+
+TEST(MapIteratorTest, IncrementOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  map.insert({2, "два"});
+  map.insert({3, "три"});
+  auto it = map.begin();
+  EXPECT_EQ((*it).first, 1);
+  ++it;
+  EXPECT_EQ((*it).first, 2);
+  ++it;
+  EXPECT_EQ((*it).first, 3);
+  ++it;
+  EXPECT_EQ(it, map.end());
+}
+
+TEST(MapIteratorTest, IncrementEndIterator) {
+  s21::map<int, std::string> map;
+  auto it = map.end();
+  auto original_it = it;
+  ++it;
+  EXPECT_EQ(it, original_it);
+}
+
+TEST(MapIteratorTest, DecrementOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  map.insert({2, "два"});
+  map.insert({3, "три"});
+  auto it = map.end();
+  --it;
+  EXPECT_EQ((*it).first, 3);
+  --it;
+  EXPECT_EQ((*it).first, 2);
+  --it;
+  EXPECT_EQ((*it).first, 1);
+}
+
+TEST(MapIteratorTest, DecrementBeginIterator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto it = map.begin();
+  auto original_it = it;
+  --it;
+  EXPECT_EQ(it, original_it);
+}
+
+TEST(MapIteratorTest, EqualityOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto it1 = map.begin();
+  auto it2 = map.begin();
+  EXPECT_TRUE(it1 == it2);
+  EXPECT_TRUE(map.end() == map.end());
+}
+
+TEST(MapIteratorTest, InequalityOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  map.insert({2, "два"});
+  auto it1 = map.begin();
+  auto it2 = map.end();
+  EXPECT_TRUE(it1 != it2);
+  ++it1;
+  EXPECT_TRUE(it1 != map.begin());
+}
+
+TEST(MapIteratorTest, PrintItMethod) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  auto it = map.begin();
+  std::stringstream ss;
+  std::streambuf *coutbuf = std::cout.rdbuf();
+  std::cout.rdbuf(ss.rdbuf());
+  it.printIt();
+  std::cout.rdbuf(coutbuf);
+  EXPECT_EQ(ss.str(), "1: один\n");
+}
+
+TEST(MapIteratorTest, PrintItEndIterator) {
+  s21::map<int, std::string> map;
+  auto it = map.end();
+  std::stringstream ss;
+  std::streambuf *coutbuf = std::cout.rdbuf();
+  std::cout.rdbuf(ss.rdbuf());
+  it.printIt();
+  std::cout.rdbuf(coutbuf);
+  EXPECT_EQ(ss.str(), "");
+}
+
+TEST(MapIteratorTest, AssignmentOperator) {
+  s21::map<int, std::string> map;
+  map.insert({1, "один"});
+  map.insert({2, "два"});
+  auto it1 = map.begin();
+  auto it2 = map.end();
+  it1 = it2;
+  EXPECT_EQ(it1, map.end());
+  ++it2;
+  EXPECT_EQ(it1, map.end());
+}
+
+int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

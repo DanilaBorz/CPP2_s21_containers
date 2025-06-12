@@ -3,8 +3,8 @@
 #include "tests.h"
 
 template <typename T, std::size_t N>
-void compare_arrays(const s21::array<T, N>& s21_arr,
-                    const std::array<T, N>& std_arr) {
+void compare_arrays(const s21::array<T, N> &s21_arr,
+                    const std::array<T, N> &std_arr) {
   EXPECT_EQ(s21_arr.size(), std_arr.size());
   for (std::size_t i = 0; i < N; ++i) {
     EXPECT_EQ(s21_arr[i], std_arr[i]);
@@ -161,7 +161,7 @@ TEST(ArrayTest, InitializerListConstructorThrows) {
   EXPECT_THROW((s21::array<int, 3>{1, 2, 3, 4}), std::out_of_range);
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

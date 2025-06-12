@@ -2,18 +2,18 @@
 
 struct Point {
   int x, y;
-  bool operator<(const Point& other) const {
+  bool operator<(const Point &other) const {
     return x < other.x || (x == other.x && y < other.y);
   }
-  bool operator==(const Point& other) const {
+  bool operator==(const Point &other) const {
     return x == other.x && y == other.y;
   }
-  bool operator<=(const Point& other) const { return !(other < *this); }
-  bool operator>(const Point& other) const { return other < *this; }
+  bool operator<=(const Point &other) const { return !(other < *this); }
+  bool operator>(const Point &other) const { return other < *this; }
 };
 
 class MultisetIteratorTest : public ::testing::Test {
- protected:
+protected:
   void SetUp() override {
     empty_set = s21::multiset<int>();
     single_element_set = s21::multiset<int>();
@@ -23,11 +23,13 @@ class MultisetIteratorTest : public ::testing::Test {
     multiple_elements_set.insert(20);
     multiple_elements_set.insert(30);
     multiple_elements_set.insert(20);
+    test_multiset = s21::multiset<int>{1, 2, 2, 3, 4, 5};
   }
 
   s21::multiset<int> empty_set;
   s21::multiset<int> single_element_set;
   s21::multiset<int> multiple_elements_set;
+  s21::multiset<int> test_multiset;
 };
 
 TEST_F(MultisetIteratorTest, BeginEnd) {
@@ -48,9 +50,9 @@ TEST_F(MultisetIteratorTest, BeginEnd) {
 }
 
 TEST_F(MultisetIteratorTest, ConstBeginEnd) {
-  const auto& const_empty = empty_set;
-  const auto& const_single = single_element_set;
-  const auto& const_multiple = multiple_elements_set;
+  const auto &const_empty = empty_set;
+  const auto &const_single = single_element_set;
+  const auto &const_multiple = multiple_elements_set;
   EXPECT_EQ(const_empty.begin(), const_empty.end());
   auto it = const_single.begin();
   EXPECT_NE(it, const_single.end());
@@ -75,14 +77,15 @@ TEST_F(MultisetIteratorTest, IteratorComparison) {
   ++it2;
   EXPECT_NE(it1, it2);
   EXPECT_NE(it1, end);
-  while (it1 != end) ++it1;
+  while (it1 != end)
+    ++it1;
   EXPECT_EQ(it1, end);
 }
 
 TEST_F(MultisetIteratorTest, ConstNonConstComparison) {
   auto it = multiple_elements_set.begin();
   auto const_it =
-      const_cast<const s21::multiset<int>&>(multiple_elements_set).begin();
+      const_cast<const s21::multiset<int> &>(multiple_elements_set).begin();
   EXPECT_EQ(*it, *const_it);
   EXPECT_EQ(it, const_it);
   ++it;
@@ -136,7 +139,8 @@ TEST(MultisetTest, EraseMultipleElements) {
   EXPECT_EQ(m.size(), 4u);
   size_t count = 0;
   for (auto it = m.begin(); it != m.end(); ++it) {
-    if (*it == 5) count++;
+    if (*it == 5)
+      count++;
   }
   EXPECT_EQ(count, 2u);
 }
@@ -184,14 +188,14 @@ TEST(MultisetTest, EraseDuplicateKeys) {
 
 TEST(MultisetTest, EraseFromEmpty) {
   s21::multiset<int> m;
-  // Попытка удаления из пустого контейнера не должна вызывать ошибку
+
   m.erase(m.begin());
   EXPECT_EQ(m.size(), 0u);
 }
 
 TEST(MultisetTest, EraseEndIterator) {
   s21::multiset<int> m = {1, 2, 3};
-  // Удаление end() не должно изменять контейнер
+
   m.erase(m.end());
   EXPECT_EQ(m.size(), 3u);
 }
@@ -251,7 +255,8 @@ TEST(MultisetTest, EraseByKeyFromLargeMultiset) {
 
   size_t five_count = 0;
   for (auto it = m.begin(); it != m.end(); ++it) {
-    if (*it == 5) five_count++;
+    if (*it == 5)
+      five_count++;
   }
   EXPECT_EQ(five_count, 0u);
 }
@@ -268,21 +273,18 @@ TEST(MultisetTest, EraseAllByKeyAndCheckBalance) {
   }
 }
 
-// Тест 1: Конструктор по умолчанию
 TEST(MultisetConstructors, DefaultConstructor) {
   s21::multiset<int> m;
   EXPECT_EQ(m.size(), 0u);
   EXPECT_TRUE(m.empty());
 }
 
-// Тест 2: Конструктор с одним элементом
 TEST(MultisetConstructors, SingleElementConstructor) {
   s21::multiset<int> m(42);
   EXPECT_EQ(m.size(), 1u);
   EXPECT_TRUE(m.contains(42));
 }
 
-// Тест 3: Конструктор с initializer_list
 TEST(MultisetConstructors, InitializerListConstructor) {
   s21::multiset<int> m = {1, 2, 2, 3};
   EXPECT_EQ(m.size(), 4u);
@@ -291,7 +293,6 @@ TEST(MultisetConstructors, InitializerListConstructor) {
   EXPECT_TRUE(m.contains(3));
 }
 
-// Тест 4: Конструктор копирования пустого multiset
 TEST(MultisetConstructors, CopyEmptyMultiset) {
   s21::multiset<int> m1;
   s21::multiset<int> m2(m1);
@@ -299,7 +300,6 @@ TEST(MultisetConstructors, CopyEmptyMultiset) {
   EXPECT_TRUE(m2.empty());
 }
 
-// Тест 5: Конструктор копирования непустого multiset
 TEST(MultisetConstructors, CopyNonEmptyMultiset) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2(m1);
@@ -309,7 +309,6 @@ TEST(MultisetConstructors, CopyNonEmptyMultiset) {
   EXPECT_TRUE(m2.contains(3));
 }
 
-// Тест 6: Конструктор перемещения пустого multiset
 TEST(MultisetConstructors, MoveEmptyMultiset) {
   s21::multiset<int> m1;
   s21::multiset<int> m2(std::move(m1));
@@ -318,7 +317,6 @@ TEST(MultisetConstructors, MoveEmptyMultiset) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 7: Конструктор перемещения непустого multiset
 TEST(MultisetConstructors, MoveNonEmptyMultiset) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2(std::move(m1));
@@ -329,21 +327,18 @@ TEST(MultisetConstructors, MoveNonEmptyMultiset) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 8: Деструктор пустого multiset
 TEST(MultisetDestructor, EmptyMultiset) {
-  s21::multiset<int>* m = new s21::multiset<int>();
+  s21::multiset<int> *m = new s21::multiset<int>();
   delete m;
   SUCCEED();
 }
 
-// Тест 9: Деструктор непустого multiset
 TEST(MultisetDestructor, NonEmptyMultiset) {
-  s21::multiset<int>* m = new s21::multiset<int>{1, 2, 3};
+  s21::multiset<int> *m = new s21::multiset<int>{1, 2, 3};
   delete m;
   SUCCEED();
 }
 
-// Тест 10: Копирование multiset с дубликатами
 TEST(MultisetConstructors, CopyMultisetWithDuplicates) {
   s21::multiset<int> m1 = {1, 1, 2, 2, 2, 3};
   s21::multiset<int> m2(m1);
@@ -356,7 +351,6 @@ TEST(MultisetConstructors, CopyMultisetWithDuplicates) {
   }
 }
 
-// Тест 11: Перемещение multiset с дубликатами
 TEST(MultisetConstructors, MoveMultisetWithDuplicates) {
   s21::multiset<int> m1 = {1, 1, 2, 2, 2, 3};
   s21::multiset<int> m2(std::move(m1));
@@ -370,21 +364,18 @@ TEST(MultisetConstructors, MoveMultisetWithDuplicates) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 12: Конструктор с initializer_list из одного элемента
 TEST(MultisetConstructors, SingleElementInitializerList) {
   s21::multiset<int> m = {42};
   EXPECT_EQ(m.size(), 1u);
   EXPECT_TRUE(m.contains(42));
 }
 
-// Тест 13: Конструктор с пустым initializer_list
 TEST(MultisetConstructors, EmptyInitializerList) {
   s21::multiset<int> m = {};
   EXPECT_EQ(m.size(), 0u);
   EXPECT_TRUE(m.empty());
 }
 
-// Тест 14: Глубокое копирование
 TEST(MultisetConstructors, DeepCopyTest) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2(m1);
@@ -395,7 +386,6 @@ TEST(MultisetConstructors, DeepCopyTest) {
   EXPECT_TRUE(m2.contains(2));
 }
 
-// Тест 15: Конструктор с строковыми ключами
 TEST(MultisetConstructors, StringKeys) {
   s21::multiset<std::string> m = {"apple", "banana", "apple"};
   EXPECT_EQ(m.size(), 3u);
@@ -403,7 +393,6 @@ TEST(MultisetConstructors, StringKeys) {
   EXPECT_TRUE(m.contains("banana"));
 }
 
-// Тест 16: Конструктор перемещения с строковыми ключами
 TEST(MultisetConstructors, MoveConstructorStringKeys) {
   s21::multiset<std::string> m1 = {"one", "two", "three"};
   s21::multiset<std::string> m2(std::move(m1));
@@ -414,7 +403,6 @@ TEST(MultisetConstructors, MoveConstructorStringKeys) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 17: Конструктор с большим initializer_list
 TEST(MultisetConstructors, LargeInitializerList) {
   s21::multiset<int> m = {5, 3, 7, 2, 4, 6, 8, 1, 9, 0, 5, 3, 7};
   EXPECT_EQ(m.size(), 13u);
@@ -423,7 +411,6 @@ TEST(MultisetConstructors, LargeInitializerList) {
   EXPECT_TRUE(m.contains(7));
 }
 
-// Тест 19: Конструктор с пользовательским типом
 TEST(MultisetConstructors, CustomType) {
   s21::multiset<Point> m = {{1, 2}, {3, 4}, {1, 2}};
   EXPECT_EQ(m.size(), 3u);
@@ -431,7 +418,6 @@ TEST(MultisetConstructors, CustomType) {
   EXPECT_TRUE(m.contains({3, 4}));
 }
 
-// Тест 20: Копирование после удаления элементов
 TEST(MultisetConstructors, CopyAfterErase) {
   s21::multiset<int> m1 = {1, 2, 3, 4, 5};
   m1.erase(m1.find(3));
@@ -445,7 +431,6 @@ TEST(MultisetConstructors, CopyAfterErase) {
   EXPECT_FALSE(m2.contains(5));
 }
 
-// Тест 21: Перемещение после удаления элементов
 TEST(MultisetConstructors, MoveAfterErase) {
   s21::multiset<int> m1 = {1, 2, 3, 4, 5};
   m1.erase(m1.find(3));
@@ -460,7 +445,6 @@ TEST(MultisetConstructors, MoveAfterErase) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 22: Конструктор с отрицательными числами
 TEST(MultisetConstructors, NegativeNumbers) {
   s21::multiset<int> m = {-5, -3, -7, -2, -5};
   EXPECT_EQ(m.size(), 5u);
@@ -468,14 +452,12 @@ TEST(MultisetConstructors, NegativeNumbers) {
   EXPECT_TRUE(m.contains(-3));
 }
 
-// Тест 23: Конструктор с большим количеством дубликатов
 TEST(MultisetConstructors, ManyDuplicates) {
   s21::multiset<int> m = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
   EXPECT_EQ(m.size(), 10u);
   EXPECT_TRUE(m.contains(1));
 }
 
-// Тест 24: Копирование с проверкой порядка
 TEST(MultisetConstructors, CopyBalancedTree) {
   s21::multiset<int> m1 = {5, 3, 7, 2, 4, 6, 8, 1, 9};
   s21::multiset<int> m2(m1);
@@ -486,7 +468,6 @@ TEST(MultisetConstructors, CopyBalancedTree) {
   }
 }
 
-// Тест 25: Перемещение с проверкой порядка
 TEST(MultisetConstructors, MoveBalancedTree) {
   s21::multiset<int> m1 = {5, 3, 7, 2, 4, 6, 8, 1, 9};
   s21::multiset<int> m2(std::move(m1));
@@ -497,15 +478,13 @@ TEST(MultisetConstructors, MoveBalancedTree) {
   }
 }
 
-// Тест 26: Деструктор после перемещения
 TEST(MultisetDestructor, AfterMove) {
-  s21::multiset<int>* m1 = new s21::multiset<int>{1, 2, 3};
+  s21::multiset<int> *m1 = new s21::multiset<int>{1, 2, 3};
   s21::multiset<int> m2(std::move(*m1));
   delete m1;
   SUCCEED();
 }
 
-// Тест 27: Конструктор с плавающей точкой
 TEST(MultisetConstructors, FloatingPoint) {
   s21::multiset<double> m = {1.1, 2.2, 1.1, 3.3};
   EXPECT_EQ(m.size(), 4u);
@@ -513,7 +492,6 @@ TEST(MultisetConstructors, FloatingPoint) {
   EXPECT_TRUE(m.contains(2.2));
 }
 
-// Тест 28: Конструктор с bool
 TEST(MultisetConstructors, BoolType) {
   s21::multiset<bool> m = {true, false, true, true};
   EXPECT_EQ(m.size(), 4u);
@@ -521,7 +499,6 @@ TEST(MultisetConstructors, BoolType) {
   EXPECT_TRUE(m.contains(false));
 }
 
-// Тест 29: Проверка итерации после копирования
 TEST(MultisetConstructors, CopyIteratorCheck) {
   s21::multiset<int> m1 = {1, 2, 2, 3};
   s21::multiset<int> m2(m1);
@@ -534,13 +511,12 @@ TEST(MultisetConstructors, CopyIteratorCheck) {
   EXPECT_EQ(i, expected.size());
 }
 
-// Тест 30: Проверка всех конструкторов вместе
 TEST(MultisetConstructors, AllConstructorsCombined) {
-  s21::multiset<int> m1;                 // По умолчанию
-  s21::multiset<int> m2(42);             // Один элемент
-  s21::multiset<int> m3 = {1, 2, 3};     // Initializer_list
-  s21::multiset<int> m4(m3);             // Копирование
-  s21::multiset<int> m5(std::move(m3));  // Перемещение
+  s21::multiset<int> m1;
+  s21::multiset<int> m2(42);
+  s21::multiset<int> m3 = {1, 2, 3};
+  s21::multiset<int> m4(m3);
+  s21::multiset<int> m5(std::move(m3));
   EXPECT_EQ(m1.size(), 0u);
   EXPECT_EQ(m2.size(), 1u);
   EXPECT_TRUE(m2.contains(42));
@@ -551,7 +527,6 @@ TEST(MultisetConstructors, AllConstructorsCombined) {
   EXPECT_EQ(m3.size(), 0u);
 }
 
-// Тест 1: Присваивание копированием пустого multiset
 TEST(MultisetMethods, CopyAssignEmpty) {
   s21::multiset<int> m1;
   s21::multiset<int> m2 = {1, 2, 3};
@@ -560,7 +535,6 @@ TEST(MultisetMethods, CopyAssignEmpty) {
   EXPECT_TRUE(m2.empty());
 }
 
-// Тест 2: Присваивание копированием непустого multiset
 TEST(MultisetMethods, CopyAssignNonEmpty) {
   s21::multiset<int> m1 = {1, 2, 2, 3};
   s21::multiset<int> m2;
@@ -571,7 +545,6 @@ TEST(MultisetMethods, CopyAssignNonEmpty) {
   EXPECT_TRUE(m2.contains(3));
 }
 
-// Тест 3: Присваивание копированием с дубликатами
 TEST(MultisetMethods, CopyAssignWithDuplicates) {
   s21::multiset<int> m1 = {1, 1, 2, 2, 2, 3};
   s21::multiset<int> m2;
@@ -585,7 +558,6 @@ TEST(MultisetMethods, CopyAssignWithDuplicates) {
   }
 }
 
-// Тест 4: Присваивание копированием в непустое multiset
 TEST(MultisetMethods, CopyAssignToNonEmpty) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2 = {4, 5, 6, 6};
@@ -597,7 +569,6 @@ TEST(MultisetMethods, CopyAssignToNonEmpty) {
   EXPECT_FALSE(m2.contains(6));
 }
 
-// Тест 5: Присваивание копированием с сохранением порядка
 TEST(MultisetMethods, CopyAssignPreservesOrder) {
   s21::multiset<int> m1 = {5, 3, 7, 2, 4};
   s21::multiset<int> m2;
@@ -609,7 +580,6 @@ TEST(MultisetMethods, CopyAssignPreservesOrder) {
   }
 }
 
-// Тест 6: Присваивание перемещением пустого multiset
 TEST(MultisetMethods, MoveAssignEmpty) {
   s21::multiset<int> m1;
   s21::multiset<int> m2 = {1, 2, 3};
@@ -619,7 +589,6 @@ TEST(MultisetMethods, MoveAssignEmpty) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 7: Присваивание перемещением непустого multiset
 TEST(MultisetMethods, MoveAssignNonEmpty) {
   s21::multiset<int> m1 = {1, 2, 2, 3};
   s21::multiset<int> m2;
@@ -631,7 +600,6 @@ TEST(MultisetMethods, MoveAssignNonEmpty) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 8: Присваивание перемещением с дубликатами
 TEST(MultisetMethods, MoveAssignWithDuplicates) {
   s21::multiset<int> m1 = {1, 1, 2, 2, 2, 3};
   s21::multiset<int> m2;
@@ -646,7 +614,6 @@ TEST(MultisetMethods, MoveAssignWithDuplicates) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 9: Присваивание перемещением в непустое multiset
 TEST(MultisetMethods, MoveAssignToNonEmpty) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2 = {4, 5, 6, 6};
@@ -659,7 +626,6 @@ TEST(MultisetMethods, MoveAssignToNonEmpty) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 10: Присваивание перемещением с сохранением порядка
 TEST(MultisetMethods, MoveAssignPreservesOrder) {
   s21::multiset<int> m1 = {5, 3, 7, 2, 4};
   s21::multiset<int> m2;
@@ -671,48 +637,41 @@ TEST(MultisetMethods, MoveAssignPreservesOrder) {
   }
 }
 
-// Тест 11: max_size для пустого multiset
 TEST(MultisetMethods, MaxSizeEmpty) {
   s21::multiset<int> m;
   EXPECT_GT(m.max_size(), 0u);
 }
 
-// Тест 12: max_size для непустого multiset
 TEST(MultisetMethods, MaxSizeNonEmpty) {
   s21::multiset<int> m = {1, 2, 3};
   EXPECT_GT(m.max_size(), 0u);
   EXPECT_GE(m.max_size(), m.size());
 }
 
-// Тест 13: max_size для строкового multiset
 TEST(MultisetMethods, MaxSizeString) {
   s21::multiset<std::string> m = {"apple", "banana"};
   EXPECT_GT(m.max_size(), 0u);
   EXPECT_GE(m.max_size(), m.size());
 }
 
-// Тест 14: max_size для пользовательского типа
 TEST(MultisetMethods, MaxSizeCustomType) {
   s21::multiset<Point> m = {{1, 2}, {3, 4}};
   EXPECT_GT(m.max_size(), 0u);
   EXPECT_GE(m.max_size(), m.size());
 }
 
-// Тест 15: empty для пустого multiset
 TEST(MultisetMethods, EmptyTrue) {
   s21::multiset<int> m;
   EXPECT_TRUE(m.empty());
   EXPECT_EQ(m.size(), 0u);
 }
 
-// Тест 16: empty для непустого multiset
 TEST(MultisetMethods, EmptyFalse) {
   s21::multiset<int> m = {1, 2, 3};
   EXPECT_FALSE(m.empty());
   EXPECT_EQ(m.size(), 3u);
 }
 
-// Тест 17: empty после вставки
 TEST(MultisetMethods, EmptyAfterInsert) {
   s21::multiset<int> m;
   EXPECT_TRUE(m.empty());
@@ -721,7 +680,6 @@ TEST(MultisetMethods, EmptyAfterInsert) {
   EXPECT_EQ(m.size(), 1u);
 }
 
-// Тест 18: empty после очистки
 TEST(MultisetMethods, EmptyAfterClear) {
   s21::multiset<int> m = {1, 2, 3};
   EXPECT_FALSE(m.empty());
@@ -730,7 +688,6 @@ TEST(MultisetMethods, EmptyAfterClear) {
   EXPECT_EQ(m.size(), 0u);
 }
 
-// Тест 19: clear для пустого multiset
 TEST(MultisetMethods, ClearEmpty) {
   s21::multiset<int> m;
   m.clear();
@@ -738,7 +695,6 @@ TEST(MultisetMethods, ClearEmpty) {
   EXPECT_EQ(m.size(), 0u);
 }
 
-// Тест 20: clear для непустого multiset
 TEST(MultisetMethods, ClearNonEmpty) {
   s21::multiset<int> m = {1, 2, 2, 3};
   m.clear();
@@ -747,7 +703,6 @@ TEST(MultisetMethods, ClearNonEmpty) {
   EXPECT_FALSE(m.contains(2));
 }
 
-// Тест 21: clear для multiset с дубликатами
 TEST(MultisetMethods, ClearWithDuplicates) {
   s21::multiset<int> m = {1, 1, 2, 2, 2, 3};
   m.clear();
@@ -757,7 +712,6 @@ TEST(MultisetMethods, ClearWithDuplicates) {
   EXPECT_FALSE(m.contains(2));
 }
 
-// Тест 22: clear для большого multiset
 TEST(MultisetMethods, ClearLargeMultiset) {
   s21::multiset<int> m;
   for (int i = 0; i < 100; ++i) {
@@ -769,7 +723,6 @@ TEST(MultisetMethods, ClearLargeMultiset) {
   EXPECT_FALSE(m.contains(5));
 }
 
-// Тест 23: Копирование после clear
 TEST(MultisetMethods, CopyAssignAfterClear) {
   s21::multiset<int> m1 = {1, 2, 3};
   m1.clear();
@@ -779,7 +732,6 @@ TEST(MultisetMethods, CopyAssignAfterClear) {
   EXPECT_EQ(m2.size(), 0u);
 }
 
-// Тест 24: Перемещение после clear
 TEST(MultisetMethods, MoveAssignAfterClear) {
   s21::multiset<int> m1 = {1, 2, 3};
   m1.clear();
@@ -790,7 +742,6 @@ TEST(MultisetMethods, MoveAssignAfterClear) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 25: Присваивание копированием с строками
 TEST(MultisetMethods, CopyAssignString) {
   s21::multiset<std::string> m1 = {"apple", "banana", "apple"};
   s21::multiset<std::string> m2;
@@ -800,7 +751,6 @@ TEST(MultisetMethods, CopyAssignString) {
   EXPECT_TRUE(m2.contains("banana"));
 }
 
-// Тест 26: Присваивание перемещением с строками
 TEST(MultisetMethods, MoveAssignString) {
   s21::multiset<std::string> m1 = {"apple", "banana", "apple"};
   s21::multiset<std::string> m2;
@@ -811,7 +761,6 @@ TEST(MultisetMethods, MoveAssignString) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 27: Присваивание копированием с пользовательским типом
 TEST(MultisetMethods, CopyAssignCustomType) {
   s21::multiset<Point> m1 = {{1, 2}, {3, 4}, {1, 2}};
   s21::multiset<Point> m2;
@@ -821,7 +770,6 @@ TEST(MultisetMethods, CopyAssignCustomType) {
   EXPECT_TRUE(m2.contains({3, 4}));
 }
 
-// Тест 28: Присваивание перемещением с пользовательским типом
 TEST(MultisetMethods, MoveAssignCustomType) {
   s21::multiset<Point> m1 = {{1, 2}, {3, 4}, {1, 2}};
   s21::multiset<Point> m2;
@@ -832,7 +780,6 @@ TEST(MultisetMethods, MoveAssignCustomType) {
   EXPECT_EQ(m1.size(), 0u);
 }
 
-// Тест 29: Проверка итерации после присваивания копированием
 TEST(MultisetMethods, CopyAssignIteratorCheck) {
   s21::multiset<int> m1 = {1, 2, 2, 3};
   s21::multiset<int> m2;
@@ -846,22 +793,593 @@ TEST(MultisetMethods, CopyAssignIteratorCheck) {
   EXPECT_EQ(i, expected.size());
 }
 
-// Тест 30: Проверка всех методов вместе
 TEST(MultisetMethods, AllMethodsCombined) {
   s21::multiset<int> m1 = {1, 2, 3};
   s21::multiset<int> m2;
   EXPECT_TRUE(m2.empty());
   EXPECT_GT(m2.max_size(), 0u);
-  m2 = m1;  // Копирование
+  m2 = m1;
   EXPECT_FALSE(m2.empty());
   EXPECT_EQ(m2.size(), 3u);
   EXPECT_TRUE(m2.contains(1));
   s21::multiset<int> m3;
-  m3 = std::move(m2);  // Перемещение
+  m3 = std::move(m2);
   EXPECT_EQ(m3.size(), 3u);
   EXPECT_TRUE(m3.contains(1));
   EXPECT_EQ(m2.size(), 0u);
   m3.clear();
   EXPECT_TRUE(m3.empty());
   EXPECT_EQ(m3.size(), 0u);
+}
+
+TEST(MultisetMergeTest, MergeEmptyIntoEmpty) {
+  s21::multiset<int> m1;
+  s21::multiset<int> m2;
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 0UL);
+  EXPECT_EQ(m2.size(), 0UL);
+}
+
+TEST(MultisetMergeTest, MergeNonEmptyIntoEmpty) {
+  s21::multiset<int> m1;
+  s21::multiset<int> m2 = {1, 2, 3};
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 3UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  EXPECT_TRUE(m1.contains(1));
+  EXPECT_TRUE(m1.contains(2));
+  EXPECT_TRUE(m1.contains(3));
+}
+
+TEST(MultisetMergeTest, MergeEmptyIntoNonEmpty) {
+  s21::multiset<int> m1 = {1, 2, 3};
+  s21::multiset<int> m2;
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 3UL);
+  EXPECT_EQ(m2.size(), 0UL);
+}
+
+TEST(MultisetMergeTest, MergeNonEmptyIntoNonEmpty) {
+  s21::multiset<int> m1 = {1, 2, 3};
+  s21::multiset<int> m2 = {4, 5, 6};
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 6UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  for (int i = 1; i <= 6; ++i) {
+    EXPECT_TRUE(m1.contains(i));
+  }
+}
+
+TEST(MultisetMergeTest, MergeWithDuplicates) {
+  s21::multiset<int> m1 = {1, 2, 2, 3};
+  s21::multiset<int> m2 = {2, 3, 4};
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 7UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  EXPECT_EQ(m1.count(2), 3UL);
+  EXPECT_EQ(m1.count(3), 2UL);
+}
+
+TEST(MultisetMergeTest, MergeSelf) {
+  s21::multiset<int> m1 = {1, 2, 3};
+  m1.merge(m1);
+  EXPECT_EQ(m1.size(), 3UL);
+}
+
+TEST(MultisetMergeTest, MergeMultipleTimes) {
+  s21::multiset<int> m1 = {1};
+  s21::multiset<int> m2 = {2};
+  s21::multiset<int> m3 = {3};
+  m1.merge(m2);
+  m1.merge(m3);
+  EXPECT_EQ(m1.size(), 3UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  EXPECT_EQ(m3.size(), 0UL);
+}
+
+TEST(MultisetMergeTest, MergeLargeSets) {
+  s21::multiset<int> m1;
+  s21::multiset<int> m2;
+  for (int i = 0; i < 1000; ++i) {
+    m2.insert(i);
+  }
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 1000UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  for (int i = 0; i < 1000; ++i) {
+    EXPECT_TRUE(m1.contains(i));
+  }
+}
+
+TEST(MultisetMergeTest, MergeDifferentTypes) {
+  s21::multiset<double> m1 = {1.1, 2.2};
+  s21::multiset<double> m2 = {3.3, 4.4};
+  m1.merge(m2);
+  EXPECT_EQ(m1.size(), 4UL);
+  EXPECT_EQ(m2.size(), 0UL);
+  EXPECT_TRUE(m1.contains(1.1));
+  EXPECT_TRUE(m1.contains(3.3));
+}
+
+TEST(MultisetMergeTest, MergeCheckOrder) {
+  s21::multiset<int> m1 = {1, 3, 5};
+  s21::multiset<int> m2 = {2, 4, 6};
+  m1.merge(m2);
+  auto it = m1.begin();
+  EXPECT_EQ(*it, 1);
+  ++it;
+  EXPECT_EQ(*it, 2);
+  ++it;
+  EXPECT_EQ(*it, 3);
+  ++it;
+  EXPECT_EQ(*it, 4);
+  ++it;
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 6);
+}
+
+TEST(MultisetContainsTest, ContainsEmpty) {
+  s21::multiset<int> m;
+  EXPECT_FALSE(m.contains(1));
+}
+
+TEST(MultisetContainsTest, ContainsSingleElement) {
+  s21::multiset<int> m = {42};
+  EXPECT_TRUE(m.contains(42));
+  EXPECT_FALSE(m.contains(1));
+}
+
+TEST(MultisetContainsTest, ContainsMultipleElements) {
+  s21::multiset<int> m = {1, 2, 3, 4, 5};
+  for (int i = 1; i <= 5; ++i) {
+    EXPECT_TRUE(m.contains(i));
+  }
+  EXPECT_FALSE(m.contains(0));
+  EXPECT_FALSE(m.contains(6));
+}
+
+TEST(MultisetContainsTest, ContainsDuplicates) {
+  s21::multiset<int> m = {1, 1, 2, 2, 2, 3};
+  EXPECT_TRUE(m.contains(1));
+  EXPECT_TRUE(m.contains(2));
+  EXPECT_TRUE(m.contains(3));
+  EXPECT_EQ(m.count(2), 3UL);
+}
+
+TEST(MultisetContainsTest, ContainsAfterErase) {
+  s21::multiset<int> m = {1, 2, 3};
+  m.erase(m.find(2));
+  EXPECT_TRUE(m.contains(1));
+  EXPECT_FALSE(m.contains(2));
+  EXPECT_TRUE(m.contains(3));
+}
+
+TEST(MultisetContainsTest, ContainsAfterInsert) {
+  s21::multiset<int> m;
+  m.insert(42);
+  EXPECT_TRUE(m.contains(42));
+}
+
+TEST(MultisetContainsTest, ContainsAfterClear) {
+  s21::multiset<int> m = {1, 2, 3};
+  m.clear();
+  EXPECT_FALSE(m.contains(1));
+}
+
+TEST(MultisetContainsTest, ContainsString) {
+  s21::multiset<std::string> m = {"hello", "world"};
+  EXPECT_TRUE(m.contains("hello"));
+  EXPECT_FALSE(m.contains("test"));
+}
+
+TEST(MultisetContainsTest, ContainsLargeSet) {
+  s21::multiset<int> m;
+  for (int i = 0; i < 1000; ++i) {
+    m.insert(i);
+  }
+  for (int i = 0; i < 1000; ++i) {
+    EXPECT_TRUE(m.contains(i));
+  }
+  EXPECT_FALSE(m.contains(1000));
+}
+
+TEST(MultisetContainsTest, ContainsConst) {
+  const s21::multiset<int> m = {1, 2, 3};
+  EXPECT_TRUE(m.contains(2));
+  EXPECT_FALSE(m.contains(4));
+}
+
+TEST(MultisetFindTest, FindEmpty) {
+  s21::multiset<int> m;
+  EXPECT_EQ(m.find(1), m.end());
+}
+
+TEST(MultisetFindTest, FindSingleElement) {
+  s21::multiset<int> m = {42};
+  auto it = m.find(42);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 42);
+  EXPECT_EQ(m.find(1), m.end());
+}
+
+TEST(MultisetFindTest, FindMultipleElements) {
+  s21::multiset<int> m = {1, 2, 3, 4, 5};
+  for (int i = 1; i <= 5; ++i) {
+    auto it = m.find(i);
+    EXPECT_NE(it, m.end());
+    EXPECT_EQ(*it, i);
+  }
+  EXPECT_EQ(m.find(0), m.end());
+  EXPECT_EQ(m.find(6), m.end());
+}
+
+TEST(MultisetFindTest, FindDuplicates) {
+  s21::multiset<int> m = {1, 1, 2, 2, 2, 3};
+  auto it = m.find(2);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 2);
+  EXPECT_EQ(m.count(*it), 3UL);
+}
+
+TEST(MultisetFindTest, FindAfterErase) {
+  s21::multiset<int> m = {1, 2, 3};
+  m.erase(m.find(2));
+  EXPECT_NE(m.find(1), m.end());
+  EXPECT_EQ(m.find(2), m.end());
+  EXPECT_NE(m.find(3), m.end());
+}
+
+TEST(MultisetFindTest, FindString) {
+  s21::multiset<std::string> m = {"hello", "world"};
+  EXPECT_NE(m.find("hello"), m.end());
+  EXPECT_EQ(m.find("test"), m.end());
+}
+
+TEST(MultisetFindTest, FindLargeSet) {
+  s21::multiset<int> m;
+  for (int i = 0; i < 1000; ++i) {
+    m.insert(i);
+  }
+  for (int i = 0; i < 1000; ++i) {
+    auto it = m.find(i);
+    EXPECT_NE(it, m.end());
+    EXPECT_EQ(*it, i);
+  }
+  EXPECT_EQ(m.find(1000), m.end());
+}
+
+TEST(MultisetFindTest, FindFirstOfDuplicates) {
+  s21::multiset<int> m = {1, 1, 1};
+  auto it = m.find(1);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 1);
+}
+
+TEST(MultisetFindTest, FindNonExisting) {
+  s21::multiset<int> m = {1, 3, 5};
+  EXPECT_EQ(m.find(2), m.end());
+  EXPECT_EQ(m.find(4), m.end());
+  EXPECT_EQ(m.find(6), m.end());
+}
+
+TEST(MultisetConstFindTest, FindEmpty) {
+  const s21::multiset<int> m;
+  EXPECT_EQ(m.find(1), m.end());
+}
+
+TEST(MultisetConstFindTest, FindSingleElement) {
+  const s21::multiset<int> m = {42};
+  auto it = m.find(42);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 42);
+  EXPECT_EQ(m.find(1), m.end());
+}
+
+TEST(MultisetConstFindTest, FindMultipleElements) {
+  const s21::multiset<int> m = {1, 2, 3, 4, 5};
+  for (int i = 1; i <= 5; ++i) {
+    auto it = m.find(i);
+    EXPECT_NE(it, m.end());
+    EXPECT_EQ(*it, i);
+  }
+  EXPECT_EQ(m.find(0), m.end());
+  EXPECT_EQ(m.find(6), m.end());
+}
+
+TEST(MultisetConstFindTest, FindDuplicates) {
+  const s21::multiset<int> m = {1, 1, 2, 2, 2, 3};
+  auto it = m.find(2);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 2);
+}
+
+TEST(MultisetConstFindTest, FindString) {
+  const s21::multiset<std::string> m = {"hello", "world"};
+  EXPECT_NE(m.find("hello"), m.end());
+  EXPECT_EQ(m.find("test"), m.end());
+}
+
+TEST(MultisetConstFindTest, FindLargeSet) {
+  s21::multiset<int> temp;
+  for (int i = 0; i < 1000; ++i) {
+    temp.insert(i);
+  }
+  const s21::multiset<int> m = temp;
+  for (int i = 0; i < 1000; ++i) {
+    auto it = m.find(i);
+    EXPECT_NE(it, m.end());
+    EXPECT_EQ(*it, i);
+  }
+  EXPECT_EQ(m.find(1000), m.end());
+}
+
+TEST(MultisetConstFindTest, FindFirstOfDuplicates) {
+  const s21::multiset<int> m = {1, 1, 1};
+  auto it = m.find(1);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 1);
+}
+
+TEST(MultisetConstFindTest, FindNonExisting) {
+  const s21::multiset<int> m = {1, 3, 5};
+  EXPECT_EQ(m.find(2), m.end());
+  EXPECT_EQ(m.find(4), m.end());
+  EXPECT_EQ(m.find(6), m.end());
+}
+
+TEST(MultisetConstFindTest, FindAfterModification) {
+  s21::multiset<int> temp = {1, 2, 3};
+  const s21::multiset<int> &m = temp;
+  temp.erase(2);
+  EXPECT_NE(m.find(1), m.end());
+  EXPECT_EQ(m.find(2), m.end());
+  EXPECT_NE(m.find(3), m.end());
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundEmpty) {
+  s21::multiset<int> m;
+  EXPECT_EQ(m.lower_bound(1), m.end());
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundSingleElement) {
+  s21::multiset<int> m = {5};
+  auto it = m.lower_bound(5);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 5);
+  EXPECT_EQ(m.lower_bound(6), m.end());
+  EXPECT_EQ(m.lower_bound(4), it);
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundMultipleElements) {
+  s21::multiset<int> m = {1, 3, 5, 7, 9};
+  auto it1 = m.lower_bound(3);
+  EXPECT_EQ(*it1, 3);
+  auto it2 = m.lower_bound(4);
+  EXPECT_EQ(*it2, 5);
+  auto it3 = m.lower_bound(0);
+  EXPECT_EQ(*it3, 1);
+  EXPECT_EQ(m.lower_bound(10), m.end());
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundDuplicates) {
+  s21::multiset<int> m = {1, 2, 2, 2, 3, 4};
+  auto it = m.lower_bound(2);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 2);
+  --it;
+  EXPECT_EQ(*it, 1);
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundConstVersion) {
+  const s21::multiset<int> m = {1, 2, 3, 4, 5};
+  auto it = m.lower_bound(3);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 3);
+}
+
+TEST(MultisetLowerBoundTest, LowerBoundString) {
+  s21::multiset<std::string> m = {"apple", "banana", "cherry"};
+  auto it = m.lower_bound("apricot");
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, "banana");
+}
+
+TEST(MultisetUpperBoundTest, UpperBoundEmpty) {
+  s21::multiset<int> m;
+  EXPECT_EQ(m.upper_bound(1), m.end());
+}
+
+TEST(MultisetUpperBoundTest, UpperBoundMultipleElements) {
+  s21::multiset<int> m = {1, 3, 5, 7, 9};
+  auto it1 = m.upper_bound(3);
+  EXPECT_EQ(*it1, 5);
+  auto it2 = m.upper_bound(5);
+  EXPECT_EQ(*it2, 7);
+  auto it3 = m.upper_bound(0);
+  EXPECT_EQ(*it3, 1);
+  EXPECT_EQ(m.upper_bound(9), m.end());
+}
+
+TEST(MultisetUpperBoundTest, UpperBoundDuplicates) {
+  s21::multiset<int> m = {1, 2, 2, 2, 3, 4};
+  auto it = m.upper_bound(2);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 3);
+}
+
+TEST(MultisetUpperBoundTest, UpperBoundConstVersion) {
+  const s21::multiset<int> m = {1, 2, 3, 4, 5};
+  auto it = m.upper_bound(3);
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, 4);
+}
+
+TEST(MultisetUpperBoundTest, UpperBoundString) {
+  s21::multiset<std::string> m = {"apple", "banana", "cherry"};
+  auto it = m.upper_bound("apricot");
+  EXPECT_NE(it, m.end());
+  EXPECT_EQ(*it, "banana");
+}
+
+TEST_F(MultisetIteratorTest, OperatorArrow) {
+  auto it = test_multiset.begin();
+  ASSERT_NE(it, test_multiset.end());
+  EXPECT_EQ(*it, 1);
+  EXPECT_EQ(it.operator->(), &(*it));
+  ++it;
+  EXPECT_EQ(*it, 2);
+  EXPECT_EQ(it.operator->(), &(*it));
+}
+
+TEST_F(MultisetIteratorTest, OperatorArrowEmpty) {
+  s21::multiset<int> empty_multiset;
+  auto it = empty_multiset.begin();
+  ASSERT_EQ(it, empty_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PostIncrementOperator) {
+  auto it = test_multiset.begin();
+  ASSERT_NE(it, test_multiset.end());
+  EXPECT_EQ(*it, 1);
+  auto post_it = it++;
+  EXPECT_EQ(*post_it, 1);
+  EXPECT_EQ(*it, 2);
+  post_it = it++;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 2);
+  post_it = it++;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 3);
+}
+
+TEST_F(MultisetIteratorTest, PostIncrementToEnd) {
+  auto it = test_multiset.find(5);
+  ASSERT_NE(it, test_multiset.end());
+  EXPECT_EQ(*it, 5);
+  auto post_it = it++;
+  EXPECT_EQ(*post_it, 5);
+  EXPECT_EQ(it, test_multiset.end());
+
+  post_it = it++;
+  EXPECT_EQ(it, test_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PostIncrementEmpty) {
+  s21::multiset<int> empty_multiset;
+  auto it = empty_multiset.begin();
+  ASSERT_EQ(it, empty_multiset.end());
+  auto post_it = it++;
+  EXPECT_EQ(post_it, empty_multiset.end());
+  EXPECT_EQ(it, empty_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PreDecrementOperator) {
+  auto it = test_multiset.end();
+  --it;
+  EXPECT_NE(it, test_multiset.end());
+  EXPECT_EQ(*it, 5);
+  --it;
+  EXPECT_EQ(*it, 4);
+  --it;
+  EXPECT_EQ(*it, 3);
+  --it;
+  EXPECT_EQ(*it, 2);
+  --it;
+  EXPECT_EQ(*it, 2);
+  --it;
+  EXPECT_EQ(*it, 1);
+
+  --it;
+  EXPECT_EQ(it, test_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PreDecrementFromBegin) {
+  auto it = test_multiset.begin();
+  EXPECT_EQ(*it, 1);
+  --it;
+
+  EXPECT_EQ(it, test_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PreDecrementEmpty) {
+  s21::multiset<int> empty_multiset;
+  auto it = empty_multiset.end();
+  --it;
+  EXPECT_EQ(it, empty_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PostDecrementOperator) {
+  auto it = test_multiset.end();
+  auto post_it = it--;
+  EXPECT_EQ(post_it, test_multiset.end());
+  EXPECT_NE(it, test_multiset.end());
+  EXPECT_EQ(*it, 5);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 5);
+  EXPECT_EQ(*it, 4);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 4);
+  EXPECT_EQ(*it, 3);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 3);
+  EXPECT_EQ(*it, 2);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 2);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 1);
+}
+
+TEST_F(MultisetIteratorTest, PostDecrementToBegin) {
+  auto it = test_multiset.begin();
+  EXPECT_EQ(*it, 1);
+  auto post_it = it--;
+  EXPECT_EQ(*post_it, 1);
+  EXPECT_EQ(it, test_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, PostDecrementEmpty) {
+  s21::multiset<int> empty_multiset;
+  auto it = empty_multiset.end();
+  auto post_it = it--;
+  EXPECT_EQ(post_it, empty_multiset.end());
+  EXPECT_EQ(it, empty_multiset.end());
+}
+
+TEST_F(MultisetIteratorTest, MixedIncrementDecrement) {
+  auto it = test_multiset.begin();
+  EXPECT_EQ(*it, 1);
+  auto post_it = it++;
+  EXPECT_EQ(*post_it, 1);
+  EXPECT_EQ(*it, 2);
+  --it;
+  EXPECT_EQ(*it, 1);
+  ++it;
+  EXPECT_EQ(*it, 2);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 1);
+}
+
+TEST_F(MultisetIteratorTest, HandleDuplicates) {
+  auto it = test_multiset.find(2);
+  EXPECT_EQ(*it, 2);
+  auto post_it = it++;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 2);
+  post_it = it++;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 3);
+  --it;
+  EXPECT_EQ(*it, 2);
+  post_it = it--;
+  EXPECT_EQ(*post_it, 2);
+  EXPECT_EQ(*it, 2);
+}
+
+int main(int argc, char **argv) {
+  ::testing::InitGoogleTest(&argc, argv);
+  return RUN_ALL_TESTS();
 }

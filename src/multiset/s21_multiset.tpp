@@ -292,22 +292,6 @@ void multiset<Key>::rotateRight(node* current) {
 }
 
 template <typename Key>
-void multiset<Key>::print() {
-  std::cout << '[';
-  printHelper(top);
-  std::cout << ']' << std::endl;
-}
-
-template <typename Key>
-void multiset<Key>::printHelper(node* current) {
-  if (current != nullptr) {
-    printHelper(current->next_left);
-    std::cout << '(' << current->key << ')';
-    printHelper(current->next_right);
-  }
-}
-
-template <typename Key>
 size_t multiset<Key>::size() const {
   return Size;
 }
@@ -385,8 +369,7 @@ void multiset<Key>::clear() {
 }
 
 template <typename Key>
-std::pair<typename multiset<Key>::iterator, bool> multiset<Key>::insert(
-    const value_type& key) {
+typename multiset<Key>::iterator multiset<Key>::insert(const value_type& key) {
   node* current = top;
   node* parent = nullptr;
   while (current) {
@@ -408,8 +391,7 @@ std::pair<typename multiset<Key>::iterator, bool> multiset<Key>::insert(
   current->parent = parent;
   rebalance(current);
   Size++;
-  return std::make_pair(iterator(current, this),
-                        true);  // Всегда возвращаем true для multiset
+  return iterator(current, this);
 }
 
 template <typename Key>
@@ -515,7 +497,8 @@ s21::multiset<Key>::equal_range(const T& key) const {
 template <typename Key>
 size_t multiset<Key>::count(const Key& key) const {
   size_t count = 0;
-  for (const_iterator it = find(key); it != end() && it.current->key == key;
+  const_iterator it = lower_bound(key);
+  for (; it != end() && !(key < it.current->key) && !(it.current->key < key);
        ++it) {
     count++;
   }
@@ -538,7 +521,39 @@ typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key& key) {
 }
 
 template <typename Key>
+typename multiset<Key>::const_iterator multiset<Key>::lower_bound(
+    const Key& key) const {
+  node* current = top;
+  node* result = nullptr;
+  while (current) {
+    if (!(current->key < key)) {
+      result = current;
+      current = current->next_left;
+    } else {
+      current = current->next_right;
+    }
+  }
+  return const_iterator(result, this);
+}
+
+template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key& key) {
+  node* current = top;
+  node* result = nullptr;
+  while (current) {
+    if (key < current->key) {
+      result = current;
+      current = current->next_left;
+    } else {
+      current = current->next_right;
+    }
+  }
+  return iterator(result, this);
+}
+
+template <typename Key>
+typename multiset<Key>::iterator multiset<Key>::upper_bound(
+    const Key& key) const {
   node* current = top;
   node* result = nullptr;
   while (current) {
@@ -558,6 +573,17 @@ std::vector<typename multiset<Key>::iterator> multiset<Key>::insert_many(
     Args&&... args) {
   std::vector<iterator> results;
   (..., (results.push_back(insert(std::forward<Args>(args)))));
+  return results;
+}
+
+template <typename Key>
+template <typename InputIt>
+std::vector<typename multiset<Key>::iterator> multiset<Key>::insert_many(
+    InputIt first, InputIt last) {
+  std::vector<iterator> results;
+  for (auto it = first; it != last; ++it) {
+    results.push_back(insert(*it));
+  }
   return results;
 }
 

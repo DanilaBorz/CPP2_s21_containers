@@ -4,7 +4,7 @@
 #include "tests.h"
 
 template <typename T>
-void CompareQueues(s21::queue<T>& s21_q, std::queue<T>& std_q) {
+void CompareQueues(s21::queue<T> &s21_q, std::queue<T> &std_q) {
   ASSERT_EQ(s21_q.size(), std_q.size());
   ASSERT_EQ(s21_q.empty(), std_q.empty());
   if (!s21_q.empty()) {
@@ -192,7 +192,7 @@ TEST(QueueTest, MoveAssignmentOperatorNonEmptyToEmpty) {
   ASSERT_TRUE(s21_q2.empty());
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

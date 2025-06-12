@@ -3,7 +3,7 @@
 #include "tests.h"
 
 class VectorTest : public ::testing::Test {
- protected:
+protected:
   s21::vector<int> empty_vec;
   std::vector<int> std_empty_vec;
 
@@ -90,8 +90,10 @@ TEST_F(VectorTest, Iterators) {
 
   int sum = 0;
   int std_sum = 0;
-  for (int val : vec) sum += val;
-  for (int val : std_vec) std_sum += val;
+  for (int val : vec)
+    sum += val;
+  for (int val : std_vec)
+    std_sum += val;
   EXPECT_EQ(sum, std_sum);
 }
 
@@ -232,18 +234,18 @@ TEST_F(VectorTest, AtThrowsOutOfRange) {
 }
 
 TEST_F(VectorTest, ConstAtAccess) {
-  const s21::vector<int>& cvec = vec;
-  const std::vector<int>& cstd_vec = std_vec;
+  const s21::vector<int> &cvec = vec;
+  const std::vector<int> &cstd_vec = std_vec;
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_EQ(cvec.at(i), cstd_vec.at(i));
   }
 }
 
 TEST_F(VectorTest, ConstAtThrowsOutOfRange) {
-  const s21::vector<int>& cvec = vec;
-  const std::vector<int>& cstd_vec = std_vec;
-  const s21::vector<int>& cempty = empty_vec;
-  const std::vector<int>& cstd_empty = std_empty_vec;
+  const s21::vector<int> &cvec = vec;
+  const std::vector<int> &cstd_vec = std_vec;
+  const s21::vector<int> &cempty = empty_vec;
+  const std::vector<int> &cstd_empty = std_empty_vec;
   EXPECT_THROW(cvec.at(5), std::out_of_range);
   EXPECT_THROW(cstd_vec.at(5), std::out_of_range);
   EXPECT_THROW(cempty.at(0), std::out_of_range);
@@ -349,7 +351,7 @@ TEST_F(VectorTest, InsertManyEmpty) {
   EXPECT_EQ(empty_vec.size(), 0);
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

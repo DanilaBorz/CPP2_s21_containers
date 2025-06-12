@@ -3,7 +3,7 @@
 #include "tests.h"
 
 template <typename T>
-void CompareLists(const s21::list<T>& s21_list, const std::list<T>& std_list) {
+void CompareLists(const s21::list<T> &s21_list, const std::list<T> &std_list) {
   EXPECT_EQ(s21_list.size(), std_list.size());
   EXPECT_EQ(s21_list.empty(), std_list.empty());
 
@@ -272,7 +272,7 @@ TEST(ListTest, MergeWithEmptyThis) {
 
   int expected[] = {1, 2, 3};
   int i = 0;
-  for (const auto& item : list1) {
+  for (const auto &item : list1) {
     EXPECT_EQ(item, expected[i++]);
   }
 }
@@ -288,7 +288,7 @@ TEST(ListTest, MergeWithRemainingElements) {
 
   int expected[] = {1, 2, 3, 4, 5, 7};
   int i = 0;
-  for (const auto& item : list1) {
+  for (const auto &item : list1) {
     EXPECT_EQ(item, expected[i++]);
   }
 }
@@ -304,7 +304,7 @@ TEST(ListTest, SpliceAtBegin) {
 
   int expected[] = {1, 2, 3, 4};
   int i = 0;
-  for (const auto& item : list1) {
+  for (const auto &item : list1) {
     EXPECT_EQ(item, expected[i++]);
   }
 }
@@ -320,7 +320,7 @@ TEST(ListTest, SpliceAtEnd) {
 
   int expected[] = {1, 2, 3, 4};
   int i = 0;
-  for (const auto& item : list1) {
+  for (const auto &item : list1) {
     EXPECT_EQ(item, expected[i++]);
   }
 }
@@ -379,7 +379,7 @@ TEST(ListTest, MoveAssignmentOperator) {
 
   int expected[] = {4, 5, 6};
   int i = 0;
-  for (const auto& item : list1) {
+  for (const auto &item : list1) {
     EXPECT_EQ(item, expected[i++]);
   }
 }
@@ -537,7 +537,7 @@ TEST(ListTest, InsertManyFrontNoArgs) {
   CompareLists(s21_list, std_list);
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

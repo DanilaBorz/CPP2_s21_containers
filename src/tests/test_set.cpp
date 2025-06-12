@@ -2,6 +2,8 @@
 
 #include "tests.h"
 
+namespace s21 {
+
 TEST(SetIteratorTest, BeginEndEmptySet) {
   s21::set<int> s;
   EXPECT_TRUE(s.begin() == s.end());
@@ -168,7 +170,6 @@ TEST(SetConstructorTest, SingleElementConstructor) {
   EXPECT_EQ(*s.begin(), 42);
 }
 
-// Тесты для size()
 TEST(SetSizeTest, EmptySet) {
   s21::set<std::string> s;
   EXPECT_EQ(s.size(), size_t(0));
@@ -190,7 +191,6 @@ TEST(SetSizeTest, AfterErase) {
   EXPECT_EQ(s.size(), size_t(3));
 }
 
-// Тесты для erase(const Key& key)
 TEST(SetEraseTest, EraseExistingElement) {
   s21::set<int> s = {10, 20, 30, 40, 50};
   size_t initial_size = s.size();
@@ -416,11 +416,6 @@ TEST(SetTest, MoveAssignmentToNonEmpty) {
   EXPECT_TRUE(src.empty());
 }
 
-int main(int argc, char **argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
-}
-
 TEST(SetTest, SwapEmptySets) {
   s21::set<int> set1;
   s21::set<int> set2;
@@ -477,8 +472,7 @@ TEST(SetTest, SwapCheckIterators) {
 
   set1.swap(set2);
 
-  EXPECT_EQ(*it1,
-            1);  // Iterators should still point to their original elements
+  EXPECT_EQ(*it1, 1);
   EXPECT_EQ(*it2, 4);
   EXPECT_EQ(set1.size(), size_t(2));
   EXPECT_EQ(set2.size(), size_t(3));
@@ -724,3 +718,480 @@ TEST(SetTest, FindInMergedSet) {
 
   EXPECT_EQ(set1.find(7), set1.end());
 }
+
+bool isSetOrdered(const set<int> &s) {
+  std::vector<int> keys;
+  for (auto it = s.begin(); it != s.end(); ++it) {
+    keys.push_back(*it);
+  }
+  for (size_t i = 1; i < keys.size(); ++i) {
+    if (keys[i] <= keys[i - 1]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+TEST(SetRebalanceTest, InsertSingleElement) {
+  s21::set<int> s;
+  auto [it, inserted] = s.insert(1);
+  EXPECT_TRUE(inserted);
+  EXPECT_EQ(s.size(), static_cast<size_t>(1));
+  EXPECT_TRUE(s.contains(1));
+  EXPECT_TRUE(isSetOrdered(s));
+  EXPECT_EQ(*s.begin(), 1);
+}
+
+TEST(SetRebalanceTest, InsertRedUncleCase) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(3);
+  s.insert(7);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_TRUE(s.contains(3));
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(7));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(15));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 3);
+  ++it;
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 7);
+  ++it;
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 15);
+}
+
+TEST(SetRebalanceTest, InsertBlackUncleLeftRotate) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.insert(13);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 12);
+  ++it;
+  EXPECT_EQ(*it, 13);
+  ++it;
+  EXPECT_EQ(*it, 15);
+}
+
+TEST(SetRebalanceTest, InsertBlackUncleRightRotate) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(7);
+  s.insert(6);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 6);
+  ++it;
+  EXPECT_EQ(*it, 7);
+  ++it;
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 15);
+}
+
+TEST(SetRebalanceTest, EraseNodeWithOneChild) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.erase(15);
+  EXPECT_EQ(s.size(), static_cast<size_t>(3));
+  EXPECT_FALSE(s.contains(15));
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(12));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 12);
+}
+
+TEST(SetRebalanceTest, EraseNodeWithTwoChildren) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.insert(20);
+  s.erase(15);
+  EXPECT_EQ(s.size(), static_cast<size_t>(4));
+  EXPECT_FALSE(s.contains(15));
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(12));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 5);
+  ++it;
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 12);
+  ++it;
+  EXPECT_EQ(*it, 20);
+}
+
+TEST(SetRebalanceTest, EraseRedSiblingCase) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.insert(20);
+  s.insert(11);
+  s.erase(5);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_FALSE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(11));
+  EXPECT_TRUE(s.contains(12));
+  EXPECT_TRUE(s.contains(15));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 11);
+  ++it;
+  EXPECT_EQ(*it, 12);
+  ++it;
+  EXPECT_EQ(*it, 15);
+  ++it;
+  EXPECT_EQ(*it, 20);
+}
+
+TEST(SetRebalanceTest, EraseBlackSiblingRedNephew) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.insert(20);
+  s.insert(17);
+  s.erase(5);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_FALSE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(12));
+  EXPECT_TRUE(s.contains(15));
+  EXPECT_TRUE(s.contains(17));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 12);
+  ++it;
+  EXPECT_EQ(*it, 15);
+  ++it;
+  EXPECT_EQ(*it, 17);
+  ++it;
+  EXPECT_EQ(*it, 20);
+}
+
+TEST(SetRebalanceTest, SequentialInsertErase) {
+  s21::set<int> s;
+  for (int i : {50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45}) {
+    s.insert(i);
+  }
+  EXPECT_EQ(s.size(), static_cast<size_t>(11));
+  EXPECT_TRUE(isSetOrdered(s));
+  std::vector<int> expected = {10, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80};
+  auto it = s.begin();
+  for (size_t i = 0; i < expected.size(); ++i, ++it) {
+    EXPECT_EQ(*it, expected[i]);
+  }
+
+  for (int i : {30, 70, 20, 50}) {
+    s.erase(i);
+  }
+  EXPECT_EQ(s.size(), static_cast<size_t>(7));
+  EXPECT_FALSE(s.contains(30));
+  EXPECT_FALSE(s.contains(70));
+  EXPECT_FALSE(s.contains(20));
+  EXPECT_FALSE(s.contains(50));
+  EXPECT_TRUE(isSetOrdered(s));
+  expected = {10, 25, 35, 40, 45, 60, 80};
+  it = s.begin();
+  for (size_t i = 0; i < expected.size(); ++i, ++it) {
+    EXPECT_EQ(*it, expected[i]);
+  }
+}
+
+template <typename Key> bool isSetOrdered(const set<Key> &s) {
+  std::vector<Key> keys;
+  for (auto it = s.begin(); it != s.end(); ++it) {
+    keys.push_back(*it);
+  }
+  for (size_t i = 1; i < keys.size(); ++i) {
+    if (keys[i] <= keys[i - 1]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+TEST(SetRebalanceTest, EraseBlackNodeRedSibling) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(5);
+  s.insert(15);
+  s.insert(12);
+  s.insert(20);
+  s.insert(11);
+  s.erase(5);
+  EXPECT_EQ(s.size(), static_cast<size_t>(5));
+  EXPECT_FALSE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(11));
+  EXPECT_TRUE(s.contains(12));
+  EXPECT_TRUE(s.contains(15));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 11);
+  ++it;
+  EXPECT_EQ(*it, 12);
+  ++it;
+  EXPECT_EQ(*it, 15);
+  ++it;
+  EXPECT_EQ(*it, 20);
+}
+
+TEST(SetRebalanceTest, RotateRightAtRoot) {
+  s21::set<int> s;
+  s.insert(30);
+  s.insert(20);
+  s.insert(10);
+  EXPECT_EQ(s.size(), static_cast<size_t>(3));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 20);
+  ++it;
+  EXPECT_EQ(*it, 30);
+}
+
+TEST(SetRebalanceTest, RotateRightLeftChild) {
+  s21::set<int> s;
+  s.insert(40);
+  s.insert(20);
+  s.insert(50);
+  s.insert(10);
+  s.insert(30);
+  s.insert(15);
+  EXPECT_EQ(s.size(), static_cast<size_t>(6));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 10);
+  ++it;
+  EXPECT_EQ(*it, 15);
+  ++it;
+  EXPECT_EQ(*it, 20);
+  ++it;
+  EXPECT_EQ(*it, 30);
+  ++it;
+  EXPECT_EQ(*it, 40);
+  ++it;
+  EXPECT_EQ(*it, 50);
+}
+
+TEST(SetRebalanceTest, ClearNonEmptySet) {
+  s21::set<int> s;
+  s.insert(10);
+  s.insert(20);
+  s.insert(30);
+  s.clear();
+  EXPECT_EQ(s.size(), static_cast<size_t>(0));
+  EXPECT_TRUE(s.empty());
+  EXPECT_FALSE(s.contains(10));
+  EXPECT_FALSE(s.contains(20));
+  EXPECT_FALSE(s.contains(30));
+  EXPECT_EQ(s.begin(), s.end());
+}
+
+TEST(SetRebalanceTest, EraseStringSet) {
+  s21::set<std::string> s;
+  s.insert("apple");
+  s.insert("banana");
+  s.insert("cherry");
+  s.insert("date");
+  s.insert("elderberry");
+  s.erase("banana");
+  EXPECT_EQ(s.size(), static_cast<size_t>(4));
+  EXPECT_FALSE(s.contains("banana"));
+  EXPECT_TRUE(s.contains("apple"));
+  EXPECT_TRUE(s.contains("cherry"));
+  EXPECT_TRUE(s.contains("date"));
+  EXPECT_TRUE(s.contains("elderberry"));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, "apple");
+  ++it;
+  EXPECT_EQ(*it, "cherry");
+  ++it;
+  EXPECT_EQ(*it, "date");
+  ++it;
+  EXPECT_EQ(*it, "elderberry");
+}
+
+TEST(SetRebalanceTest, InsertStringSetWithDuplicates) {
+  s21::set<std::string> s;
+  s.insert("apple");
+  s.insert("banana");
+  s.insert("apple");
+  EXPECT_EQ(s.size(), static_cast<size_t>(2));
+  EXPECT_TRUE(s.contains("apple"));
+  EXPECT_TRUE(s.contains("banana"));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto [it, inserted] = s.insert("apple");
+  EXPECT_FALSE(inserted);
+  EXPECT_EQ(*it, "apple");
+}
+
+TEST(SetRebalanceTest, BeginAndInsertDoubleSet) {
+  s21::set<double> s;
+  s.insert(1.5);
+  s.insert(2.5);
+  s.insert(0.5);
+  s.insert(3.5);
+  EXPECT_EQ(s.size(), static_cast<size_t>(4));
+  EXPECT_TRUE(isSetOrdered(s));
+  auto it = s.begin();
+  EXPECT_EQ(*it, 0.5);
+  ++it;
+  EXPECT_EQ(*it, 1.5);
+  ++it;
+  EXPECT_EQ(*it, 2.5);
+  ++it;
+  EXPECT_EQ(*it, 3.5);
+}
+
+TEST(SetTest, InsertMany) {
+  s21::set<int> s;
+
+  auto results = s.insert_many(10, 20, 30, 20, 10);
+
+  ASSERT_EQ(results.size(), size_t(5));
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+  EXPECT_FALSE(results[3].second);
+  EXPECT_FALSE(results[4].second);
+  EXPECT_EQ(s.size(), size_t(3));
+
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(s.contains(30));
+}
+
+TEST(SetTest, InsertManyEmpty) {
+  s21::set<int> s;
+  auto results = s.insert_many();
+  EXPECT_TRUE(results.empty());
+  EXPECT_EQ(s.size(), size_t(0));
+}
+
+TEST(SetTest, FindConst) {
+  const s21::set<int> s = {10, 20, 30};
+
+  auto it1 = s.find(20);
+  ASSERT_NE(it1, s.end());
+  EXPECT_EQ(*it1, 20);
+
+  auto it2 = s.find(40);
+  EXPECT_EQ(it2, s.end());
+
+  const s21::set<int> empty_set;
+  auto it3 = empty_set.find(10);
+  EXPECT_EQ(it3, empty_set.end());
+}
+
+TEST(SetTest, InsertManyAndFind) {
+  s21::set<std::string> s;
+  s.insert_many("apple", "banana", "cherry");
+
+  EXPECT_NE(s.find("banana"), s.end());
+  EXPECT_EQ(*s.find("banana"), "banana");
+
+  EXPECT_EQ(s.find("mango"), s.end());
+
+  s.insert_many("mango", "apple");
+  EXPECT_NE(s.find("mango"), s.end());
+  EXPECT_EQ(s.size(), size_t(4));
+}
+
+TEST(SetTest, EraseWithBlackSiblingAndRedNephew) {
+  s21::set<int> tree = {10, 5, 15, 3, 7, 12, 20, 1};
+  tree.erase(1);
+  EXPECT_FALSE(tree.contains(1));
+}
+
+TEST(SetTest, EraseWithRedSibling) {
+  s21::set<int> tree = {10, 5, 15, 3, 7, 12, 20};
+  tree.erase(3);
+  EXPECT_FALSE(tree.contains(3));
+}
+
+TEST(SetTest, EraseRoot) {
+  s21::set<int> tree = {10, 5, 15};
+  tree.erase(10);
+  EXPECT_FALSE(tree.contains(10));
+}
+
+TEST(SetTest, EraseWithBlackSiblingAndBlackNephews) {
+  s21::set<int> tree = {10, 5, 15, 3, 7, 12, 20};
+  tree.erase(7);
+  EXPECT_FALSE(tree.contains(7));
+}
+
+TEST(SetTest, ComplexEraseScenario) {
+  s21::set<int> tree = {30, 20, 40, 10, 25, 35, 50, 5, 15, 22, 27, 45, 55};
+  tree.erase(20);
+  EXPECT_FALSE(tree.contains(20));
+  EXPECT_TRUE(tree.contains(30));
+  EXPECT_TRUE(tree.contains(40));
+  EXPECT_TRUE(tree.contains(10));
+  EXPECT_TRUE(tree.contains(25));
+}
+
+TEST(SetTest, EraseWithBlackRedRebalance) {
+  s21::set<int> tree = {10, 5, 15, 3, 7, 12, 20, 1};
+  tree.erase(7);
+  EXPECT_FALSE(tree.contains(7));
+}
+
+int main(int argc, char **argv) {
+  ::testing::InitGoogleTest(&argc, argv);
+  return RUN_ALL_TESTS();
+}
+
+} // namespace s21

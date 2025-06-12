@@ -3,12 +3,11 @@
 
 #include <iostream>
 
+#include "../s21_common.h"
+#include "s21_multiset_const_iterator.h"
 #include "s21_multiset_iterator.h"
 
-#include "../s21_common.h"
-
 namespace s21 {
-
 template <typename Key>
 class multiset_iterator;
 
@@ -21,7 +20,7 @@ class multiset {
   using const_reference = const value_type&;
   using size_type = size_t;
   using iterator = multiset_iterator<Key>;
-  using const_iterator = const iterator;
+  using const_iterator = multiset_const_iterator<Key>;
 
  private:
   size_t Size;
@@ -48,14 +47,12 @@ class multiset {
   void nodeAdd(const value_type& key, node* parent, node*& current);
   void rebalance(node* current);
   void rebalanceErase(node* current);
-  void printHelper(node* current);
   void rotateLeft(node* current);
   void rotateRight(node* current);
   void deleteNode(node* current);
   void swapErase(node* current, node* swap_node);
   void blackRed(node* current, node* brother);
   void copyNodes(node* src, node* dst);
-  void mergeHelper(node* current);
 
  public:
   iterator begin();
@@ -71,13 +68,12 @@ class multiset {
   multiset(multiset&& other);
   multiset(std::initializer_list<Key> init);
   ~multiset();
-  void print();
   multiset& operator=(multiset&& other);
   multiset& operator=(const multiset& other);
   size_type max_size() const;
   bool empty() const;
   void clear();
-  std::pair<iterator, bool> insert(const value_type& key);
+  iterator insert(const value_type& key);
   void swap(multiset& other);
   void merge(multiset& other);
   bool contains(const Key& key) const;
@@ -89,10 +85,15 @@ class multiset {
   std::pair<const_iterator, const_iterator> equal_range(const T& key) const;
   size_t count(const Key& key) const;
   iterator lower_bound(const Key& key);
+  const_iterator lower_bound(const Key& key) const;
   iterator upper_bound(const Key& key);
+  iterator upper_bound(const Key& key) const;
   template <typename... Args>
   std::vector<iterator> insert_many(Args&&... args);
+  template <typename InputIt>
+  std::vector<iterator> insert_many(InputIt first, InputIt last);
   friend class multiset_iterator<Key>;
+  friend class multiset_const_iterator<Key>;
 };
 
 }  // namespace s21

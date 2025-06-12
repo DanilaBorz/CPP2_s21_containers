@@ -130,7 +130,7 @@ void set<Key>::erase(iterator pos) {
 
 template <typename Key>
 size_t set<Key>::erase(const Key& key) {
-  int count = 0;
+  size_t count = 0;
   iterator it = begin();
   while (it.current != nullptr && key != it.current->key) {
     ++it;
@@ -293,22 +293,6 @@ void set<Key>::rotateRight(node* current) {
 }
 
 template <typename Key>
-void set<Key>::print() {
-  std::cout << '[';
-  printHelper(top);
-  std::cout << ']' << std::endl;
-}
-
-template <typename Key>
-void set<Key>::printHelper(node* current) {
-  if (current != nullptr) {
-    printHelper(current->next_left);
-    std::cout << '(' << current->key << ')';
-    printHelper(current->next_right);
-  }
-}
-
-template <typename Key>
 size_t set<Key>::size() const {
   return Size;
 }
@@ -404,8 +388,9 @@ std::pair<typename set<Key>::iterator, bool> set<Key>::insert(
   }
 
   std::pair<iterator, bool> result;
-  if (!keyExists) {
+  if (keyExists == false) {
     current = new node(key);
+    current->color = red;
     if (!parent) {
       top = current;
     } else if (key < parent->key) {
@@ -487,11 +472,11 @@ bool set<Key>::contains(const Key& key) const {
 
 template <typename Key>
 template <typename... Args>
-std::pair<typename set<Key>::iterator, bool> set<Key>::insert_many(
-    Args&&... args) {
-  std::pair<iterator, bool> result = {end(), false};
-  (..., (result = insert(std::forward<Args>(args))));
-  return result;
+s21::vector<std::pair<typename s21::set<Key>::iterator, bool>>
+s21::set<Key>::insert_many(Args&&... args) {
+  s21::vector<std::pair<iterator, bool>> results;
+  (results.push_back(insert(std::forward<Args>(args))), ...);
+  return results;
 }
 
 }  // namespace s21

@@ -129,6 +129,7 @@ void map<Key, T>::erase(iterator pos) {
 
 template <typename Key, typename T>
 size_t map<Key, T>::erase(Key key) {
+  size_t res = 0;
   iterator it = begin();
   while (it.current != nullptr && key != it.current->data.first) {
     ++it;
@@ -137,8 +138,9 @@ size_t map<Key, T>::erase(Key key) {
     std::cout << "Key not found" << '\n';
   } else {
     erase(it);
+    res = 1;
   }
-  return Size;
+  return res;
 }
 
 template <typename Key, typename T>
@@ -304,23 +306,6 @@ void map<Key, T>::rotateRight(node* current) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::print() {
-  std::cout << '[';
-  printHelper(top);
-  std::cout << ']' << std::endl;
-}
-
-template <typename Key, typename T>
-void map<Key, T>::printHelper(node* current) {
-  if (current != nullptr) {
-    printHelper(current->next_left);
-    std::cout << '(' << current->data.first << ":" << current->data.second
-              << ')';
-    printHelper(current->next_right);
-  }
-}
-
-template <typename Key, typename T>
 size_t map<Key, T>::size() {
   return Size;
 }
@@ -411,11 +396,9 @@ const T& map<Key, T>::at(const Key& key) const {
 template <typename Key, typename T>
 T& map<Key, T>::operator[](const Key& key) {
   node* current = top;
-  node* parent = nullptr;
   bool key_found = false;
   T* result_ptr = nullptr;
   while (current != nullptr && !key_found) {
-    parent = current;
     if (key == current->data.first) {
       result_ptr = &(current->data.second);
       key_found = true;
@@ -514,6 +497,7 @@ void map<Key, T>::merge(map& other) {
 
 template <typename Key, typename T>
 bool map<Key, T>::contains(const Key& key) const {
+  bool res = false;
   node* current = top;
   while (current != nullptr) {
     if (key < current->data.first) {
@@ -521,9 +505,11 @@ bool map<Key, T>::contains(const Key& key) const {
     } else if (key > current->data.first) {
       current = current->next_right;
     } else {
-      return true;
+      res = true;
+      break;
     }
   }
+  return res;
 }
 
 template <typename Key, typename T>
@@ -538,4 +524,3 @@ map<Key, T>::insert_many(Args&&... args) {
 }  // namespace s21
 
 #endif
-

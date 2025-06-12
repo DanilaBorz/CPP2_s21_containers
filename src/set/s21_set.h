@@ -3,12 +3,12 @@
 
 #include <iostream>
 
+#include "../s21_common.h"
+#include "../vector/s21_vector.h"
+#include "s21_set_const_iterator.h"
 #include "s21_set_iterator.h"
 
-#include "../s21_common.h"
-
 namespace s21 {
-
 template <typename Key>
 class set_iterator;
 
@@ -21,7 +21,7 @@ class set {
   using const_reference = const value_type&;
   using size_type = size_t;
   using iterator = set_iterator<Key>;
-  using const_iterator = const iterator;
+  using const_iterator = set_const_iterator<Key>;
 
  private:
   size_t Size;
@@ -48,14 +48,12 @@ class set {
   void nodeAdd(const value_type& key, node* parent, node*& current);
   void rebalance(node* current);
   void rebalanceErase(node* current);
-  void printHelper(node* current);
   void rotateLeft(node* current);
   void rotateRight(node* current);
   void deleteNode(node* current);
   void swapErase(node* current, node* swap_node);
   void blackRed(node* current, node* brother);
   void copyNodes(node* src, node* dst);
-  void mergeHelper(node* current);
 
  public:
   iterator begin();
@@ -71,7 +69,6 @@ class set {
   set(set&& other);
   set(std::initializer_list<Key> init);
   ~set();
-  void print();
   set& operator=(set&& other);
   set& operator=(const set& other);
   size_type max_size() const;
@@ -84,8 +81,9 @@ class set {
   iterator find(const Key& key);
   const_iterator find(const Key& key) const;
   template <typename... Args>
-  std::pair<iterator, bool> insert_many(Args&&... args);
+  s21::vector<std::pair<iterator, bool>> insert_many(Args&&... args);
   friend class set_iterator<Key>;
+  friend class set_const_iterator<Key>;
 };
 
 }  // namespace s21
