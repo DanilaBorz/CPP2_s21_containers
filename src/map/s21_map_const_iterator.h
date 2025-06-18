@@ -8,10 +8,10 @@ template <typename Key, typename T>
 class map_const_iterator : public map_iterator<Key, T> {
  public:
   using map_iterator<Key, T>::map_iterator;
-  const typename map<Key, T>::value_type& operator*() const {
+  const typename map<Key, T>::value_type &operator*() const {
     return map_iterator<Key, T>::operator*();
   }
-  const typename map<Key, T>::value_type* operator->() const {
+  const typename map<Key, T>::value_type *operator->() const {
     return map_iterator<Key, T>::operator->();
   }
 };

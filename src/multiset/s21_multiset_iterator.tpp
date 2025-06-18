@@ -5,22 +5,22 @@
 
 namespace s21 {
 template <typename Key>
-multiset_iterator<Key>::multiset_iterator(typename multiset<Key>::node* node,
-                                          const multiset<Key>* s)
+multiset_iterator<Key>::multiset_iterator(typename multiset<Key>::node *node,
+                                          const multiset<Key> *s)
     : current(node), multiset_ptr(s) {}
 
 template <typename Key>
-const Key& multiset_iterator<Key>::operator*() const {
+const Key &multiset_iterator<Key>::operator*() const {
   return current->key;
 }
 
 template <typename Key>
-const Key* multiset_iterator<Key>::operator->() const {
+const Key *multiset_iterator<Key>::operator->() const {
   return &(current->key);
 }
 
 template <typename Key>
-multiset_iterator<Key>& multiset_iterator<Key>::operator++() {
+multiset_iterator<Key> &multiset_iterator<Key>::operator++() {
   if (!current) return *this;
   if (current->next_right) {
     current = current->next_right;
@@ -44,7 +44,7 @@ multiset_iterator<Key> multiset_iterator<Key>::operator++(int) {
 }
 
 template <typename Key>
-multiset_iterator<Key>& multiset_iterator<Key>::operator--() {
+multiset_iterator<Key> &multiset_iterator<Key>::operator--() {
   bool flag = false;
   if (!current) {
     if (multiset_ptr && multiset_ptr->top) {
@@ -77,18 +77,18 @@ multiset_iterator<Key> multiset_iterator<Key>::operator--(int) {
 }
 
 template <typename Key>
-bool multiset_iterator<Key>::operator==(const multiset_iterator& other) const {
+bool multiset_iterator<Key>::operator==(const multiset_iterator &other) const {
   return current == other.current;
 }
 
 template <typename Key>
-bool multiset_iterator<Key>::operator!=(const multiset_iterator& other) const {
+bool multiset_iterator<Key>::operator!=(const multiset_iterator &other) const {
   return current != other.current;
 }
 
 template <typename Key>
-multiset_iterator<Key>& multiset_iterator<Key>::operator=(
-    const multiset_iterator& other) {
+multiset_iterator<Key> &multiset_iterator<Key>::operator=(
+    const multiset_iterator &other) {
   if (this != &other) {
     current = other.current;
     multiset_ptr = other.multiset_ptr;

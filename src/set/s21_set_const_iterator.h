@@ -9,8 +9,8 @@ template <typename Key>
 class set_const_iterator : public set_iterator<Key> {
  public:
   using set_iterator<Key>::set_iterator;
-  const Key& operator*() const { return set_iterator<Key>::operator*(); }
-  const Key* operator->() const { return set_iterator<Key>::operator->(); }
+  const Key &operator*() const { return set_iterator<Key>::operator*(); }
+  const Key *operator->() const { return set_iterator<Key>::operator->(); }
 };
 
 }  // namespace s21

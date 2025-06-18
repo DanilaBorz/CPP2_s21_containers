@@ -1,5 +1,6 @@
-#include "tests.h"
 #include <map>
+
+#include "tests.h"
 
 TEST(MapTest, DefaultConstructor) {
   s21::map<int, std::string> map;
@@ -1254,7 +1255,7 @@ TEST(MapIteratorTest, ArrowOperator) {
 TEST(MapIteratorTest, ArrowOperatorEndIterator) {
   s21::map<int, std::string> map;
   auto it = map.end();
-  EXPECT_THROW(it->first, std::out_of_range);
+  EXPECT_THROW((void)it->first, std::out_of_range);
 }
 
 TEST(MapIteratorTest, IncrementOperator) {

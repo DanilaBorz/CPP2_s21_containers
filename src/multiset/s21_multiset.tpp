@@ -5,8 +5,8 @@
 
 namespace s21 {
 template <typename Key>
-void multiset<Key>::swap(multiset& other) {
-  node* tmp = other.top;
+void multiset<Key>::swap(multiset &other) {
+  node *tmp = other.top;
   size_type Size_tmp = other.Size;
   other.top = top;
   other.Size = Size;
@@ -18,23 +18,23 @@ template <typename Key>
 multiset<Key>::multiset() : Size(0), top(nullptr) {}
 
 template <typename Key>
-multiset<Key>::multiset(const value_type& key) : Size(1) {
+multiset<Key>::multiset(const value_type &key) : Size(1) {
   top = new node(key);
   top->color = black;
 }
 
 template <typename Key>
 multiset<Key>::multiset(std::initializer_list<Key> init) : multiset() {
-  for (const auto& key : init) {
+  for (const auto &key : init) {
     insert(key);
   }
 }
 
 template <typename Key>
-void multiset<Key>::deleteNode(node* current) {
+void multiset<Key>::deleteNode(node *current) {
   if (current != nullptr) {
     deleteNode(current->next_left);
-    node* right = current->next_right;
+    node *right = current->next_right;
     delete current;
     deleteNode(right);
   }
@@ -46,7 +46,7 @@ multiset<Key>::~multiset() {
 }
 
 template <typename Key>
-multiset<Key>::multiset(const multiset& other)
+multiset<Key>::multiset(const multiset &other)
     : Size(other.Size), top(nullptr) {
   if (other.top) {
     top = new node(other.top->key);
@@ -55,7 +55,7 @@ multiset<Key>::multiset(const multiset& other)
 }
 
 template <typename Key>
-void multiset<Key>::copyNodes(node* src, node* dst) {
+void multiset<Key>::copyNodes(node *src, node *dst) {
   if (src->next_left) {
     dst->next_left = new node(src->next_left->key);
     dst->next_left->parent = dst;
@@ -69,14 +69,14 @@ void multiset<Key>::copyNodes(node* src, node* dst) {
 }
 
 template <typename Key>
-multiset<Key>::multiset(multiset&& other) : Size(other.Size), top(other.top) {
+multiset<Key>::multiset(multiset &&other) : Size(other.Size), top(other.top) {
   other.Size = 0;
   other.top = nullptr;
 }
 
 template <typename Key>
-void multiset<Key>::nodeAdd(const value_type& key, node* parent,
-                            node*& current) {
+void multiset<Key>::nodeAdd(const value_type &key, node *parent,
+                            node *&current) {
   current = new node(key);
   current->parent = parent;
 }
@@ -86,8 +86,8 @@ void multiset<Key>::erase(iterator pos) {
   if (pos.current == nullptr) {
     return;
   }
-  node* delete_node = pos.current;
-  node* child = nullptr;
+  node *delete_node = pos.current;
+  node *child = nullptr;
   colors original_color = delete_node->color;
   if (delete_node->next_left == nullptr) {
     child = delete_node->next_right;
@@ -96,7 +96,7 @@ void multiset<Key>::erase(iterator pos) {
     child = delete_node->next_left;
     swapErase(child, delete_node);
   } else {
-    node* swap = delete_node->next_right;
+    node *swap = delete_node->next_right;
     while (swap->next_left != nullptr) {
       swap = swap->next_left;
     }
@@ -130,7 +130,7 @@ void multiset<Key>::erase(iterator pos) {
 }
 
 template <typename Key>
-size_t multiset<Key>::erase(const Key& key) {
+size_t multiset<Key>::erase(const Key &key) {
   size_t count = 0;
   while (true) {
     iterator it = find(key);
@@ -144,7 +144,7 @@ size_t multiset<Key>::erase(const Key& key) {
 }
 
 template <typename Key>
-void multiset<Key>::swapErase(node* current, node* delete_node) {
+void multiset<Key>::swapErase(node *current, node *delete_node) {
   if (delete_node->parent == nullptr) {
     top = current;
   } else if (delete_node == delete_node->parent->next_left) {
@@ -158,12 +158,12 @@ void multiset<Key>::swapErase(node* current, node* delete_node) {
 }
 
 template <typename Key>
-void multiset<Key>::rebalanceErase(node* current) {
+void multiset<Key>::rebalanceErase(node *current) {
   while (current != top && current->color == black) {
-    node* parent = current->parent;
+    node *parent = current->parent;
     if (parent) {
       bool is_left = (current == parent->next_left);
-      node* brother = is_left ? parent->next_right : parent->next_left;
+      node *brother = is_left ? parent->next_right : parent->next_left;
       if (brother && brother->color == red) {
         brother->color = black;
         parent->color = red;
@@ -185,8 +185,8 @@ void multiset<Key>::rebalanceErase(node* current) {
 }
 
 template <typename Key>
-void multiset<Key>::blackRed(node* current, node* brother) {
-  node* parent = current->parent;
+void multiset<Key>::blackRed(node *current, node *brother) {
+  node *parent = current->parent;
   if (!parent) return;
   bool is_left = (current == parent->next_left);
   if (is_left && brother->next_left && brother->next_left->color == red) {
@@ -215,13 +215,13 @@ void multiset<Key>::blackRed(node* current, node* brother) {
 }
 
 template <typename Key>
-void multiset<Key>::rebalance(node* current) {
+void multiset<Key>::rebalance(node *current) {
   while (current != top && current->parent && current->parent->color == red) {
-    node* parent = current->parent;
-    node* grandparent = parent->parent;
+    node *parent = current->parent;
+    node *grandparent = parent->parent;
     if (!grandparent) break;
 
-    node* uncle = (grandparent->next_left == parent) ? grandparent->next_right
+    node *uncle = (grandparent->next_left == parent) ? grandparent->next_right
                                                      : grandparent->next_left;
 
     if (uncle && uncle->color == red) {
@@ -252,8 +252,8 @@ void multiset<Key>::rebalance(node* current) {
 }
 
 template <typename Key>
-void multiset<Key>::rotateLeft(node* current) {
-  node* newRoot = current->next_right;
+void multiset<Key>::rotateLeft(node *current) {
+  node *newRoot = current->next_right;
   current->next_right = newRoot->next_left;
   if (newRoot->next_left != nullptr) {
     newRoot->next_left->parent = current;
@@ -273,8 +273,8 @@ void multiset<Key>::rotateLeft(node* current) {
 }
 
 template <typename Key>
-void multiset<Key>::rotateRight(node* current) {
-  node* newRoot = current->next_left;
+void multiset<Key>::rotateRight(node *current) {
+  node *newRoot = current->next_left;
   current->next_left = newRoot->next_right;
   if (newRoot->next_right != nullptr) {
     newRoot->next_right->parent = current;
@@ -298,7 +298,7 @@ size_t multiset<Key>::size() const {
 
 template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::begin() {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) current = current->next_left;
   }
@@ -312,7 +312,7 @@ typename multiset<Key>::iterator multiset<Key>::end() {
 
 template <typename Key>
 typename multiset<Key>::const_iterator multiset<Key>::begin() const {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) {
       current = current->next_left;
@@ -327,7 +327,7 @@ typename multiset<Key>::const_iterator multiset<Key>::end() const {
 }
 
 template <typename Key>
-multiset<Key>& multiset<Key>::operator=(multiset&& other) {
+multiset<Key> &multiset<Key>::operator=(multiset &&other) {
   if (this != &other) {
     deleteNode(top);
     top = other.top;
@@ -339,7 +339,7 @@ multiset<Key>& multiset<Key>::operator=(multiset&& other) {
 }
 
 template <typename Key>
-multiset<Key>& multiset<Key>::operator=(const multiset& other) {
+multiset<Key> &multiset<Key>::operator=(const multiset &other) {
   if (this != &other) {
     clear();
     for (auto it = other.begin(); it != other.end(); ++it) {
@@ -369,9 +369,9 @@ void multiset<Key>::clear() {
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::insert(const value_type& key) {
-  node* current = top;
-  node* parent = nullptr;
+typename multiset<Key>::iterator multiset<Key>::insert(const value_type &key) {
+  node *current = top;
+  node *parent = nullptr;
   while (current) {
     parent = current;
     if (key <= current->key) {
@@ -395,7 +395,7 @@ typename multiset<Key>::iterator multiset<Key>::insert(const value_type& key) {
 }
 
 template <typename Key>
-void multiset<Key>::merge(multiset& other) {
+void multiset<Key>::merge(multiset &other) {
   auto it = other.begin();
   while (it != other.end()) {
     auto [pos, inserted] = insert(*it);
@@ -411,8 +411,8 @@ void multiset<Key>::merge(multiset& other) {
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::find(const Key& key) {
-  node* current = top;
+typename multiset<Key>::iterator multiset<Key>::find(const Key &key) {
+  node *current = top;
   typename multiset<Key>::iterator result = end();
   while (current) {
     if (key < current->key) {
@@ -429,8 +429,8 @@ typename multiset<Key>::iterator multiset<Key>::find(const Key& key) {
 
 template <typename Key>
 typename multiset<Key>::const_iterator multiset<Key>::find(
-    const Key& key) const {
-  node* current = top;
+    const Key &key) const {
+  node *current = top;
   while (current) {
     if (key < current->key) {
       current = current->next_left;
@@ -444,8 +444,8 @@ typename multiset<Key>::const_iterator multiset<Key>::find(
 }
 
 template <typename Key>
-bool multiset<Key>::contains(const Key& key) const {
-  node* current = top;
+bool multiset<Key>::contains(const Key &key) const {
+  node *current = top;
   bool res = false;
   while (current) {
     if (key < current->key)
@@ -463,7 +463,7 @@ bool multiset<Key>::contains(const Key& key) const {
 template <typename Key>
 template <typename T>
 std::pair<typename multiset<Key>::iterator, typename multiset<Key>::iterator>
-s21::multiset<Key>::equal_range(const T& key) {
+s21::multiset<Key>::equal_range(const T &key) {
   iterator lower = find(key);
   iterator upper = lower;
   std::pair<iterator, iterator> result;
@@ -482,7 +482,7 @@ template <typename Key>
 template <typename T>
 std::pair<typename multiset<Key>::const_iterator,
           typename multiset<Key>::const_iterator>
-s21::multiset<Key>::equal_range(const T& key) const {
+s21::multiset<Key>::equal_range(const T &key) const {
   const_iterator lower = find(key);
   if (lower == end()) {
     return std::make_pair(end(), end());
@@ -495,7 +495,7 @@ s21::multiset<Key>::equal_range(const T& key) const {
 }
 
 template <typename Key>
-size_t multiset<Key>::count(const Key& key) const {
+size_t multiset<Key>::count(const Key &key) const {
   size_t count = 0;
   const_iterator it = lower_bound(key);
   for (; it != end() && !(key < it.current->key) && !(it.current->key < key);
@@ -506,9 +506,9 @@ size_t multiset<Key>::count(const Key& key) const {
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key& key) {
-  node* current = top;
-  node* result = nullptr;
+typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key &key) {
+  node *current = top;
+  node *result = nullptr;
   while (current) {
     if (!(current->key < key)) {
       result = current;
@@ -522,9 +522,9 @@ typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key& key) {
 
 template <typename Key>
 typename multiset<Key>::const_iterator multiset<Key>::lower_bound(
-    const Key& key) const {
-  node* current = top;
-  node* result = nullptr;
+    const Key &key) const {
+  node *current = top;
+  node *result = nullptr;
   while (current) {
     if (!(current->key < key)) {
       result = current;
@@ -537,9 +537,9 @@ typename multiset<Key>::const_iterator multiset<Key>::lower_bound(
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key& key) {
-  node* current = top;
-  node* result = nullptr;
+typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key &key) {
+  node *current = top;
+  node *result = nullptr;
   while (current) {
     if (key < current->key) {
       result = current;
@@ -553,9 +553,9 @@ typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key& key) {
 
 template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::upper_bound(
-    const Key& key) const {
-  node* current = top;
-  node* result = nullptr;
+    const Key &key) const {
+  node *current = top;
+  node *result = nullptr;
   while (current) {
     if (key < current->key) {
       result = current;
@@ -570,7 +570,7 @@ typename multiset<Key>::iterator multiset<Key>::upper_bound(
 template <typename Key>
 template <typename... Args>
 std::vector<typename multiset<Key>::iterator> multiset<Key>::insert_many(
-    Args&&... args) {
+    Args &&...args) {
   std::vector<iterator> results;
   (..., (results.push_back(insert(std::forward<Args>(args)))));
   return results;

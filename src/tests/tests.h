@@ -6,4 +6,4 @@
 #include "../s21_containers.h"
 #include "../s21_containersplus.h"
 
-#endif // TESTS_H_
+#endif  // TESTS_H_

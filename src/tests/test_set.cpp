@@ -943,7 +943,8 @@ TEST(SetRebalanceTest, SequentialInsertErase) {
   }
 }
 
-template <typename Key> bool isSetOrdered(const set<Key> &s) {
+template <typename Key>
+bool isSetOrdered(const set<Key> &s) {
   std::vector<Key> keys;
   for (auto it = s.begin(); it != s.end(); ++it) {
     keys.push_back(*it);
@@ -1194,4 +1195,4 @@ int main(int argc, char **argv) {
   return RUN_ALL_TESTS();
 }
 
-} // namespace s21
+}  // namespace s21

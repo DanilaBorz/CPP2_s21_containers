@@ -8,4 +8,4 @@
 #include "stack/s21_stack.h"
 #include "vector/s21_vector.h"
 
-#endif // S21_CONTAINERS_H_
+#endif  // S21_CONTAINERS_H_

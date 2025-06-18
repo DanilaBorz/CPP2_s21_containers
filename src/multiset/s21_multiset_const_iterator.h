@@ -9,8 +9,8 @@ template <typename Key>
 class multiset_const_iterator : public multiset_iterator<Key> {
  public:
   using multiset_iterator<Key>::multiset_iterator;
-  const Key& operator*() const { return multiset_iterator<Key>::operator*(); }
-  const Key* operator->() const { return multiset_iterator<Key>::operator->(); }
+  const Key &operator*() const { return multiset_iterator<Key>::operator*(); }
+  const Key *operator->() const { return multiset_iterator<Key>::operator->(); }
 };
 
 }  // namespace s21

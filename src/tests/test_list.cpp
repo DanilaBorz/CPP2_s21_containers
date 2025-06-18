@@ -20,7 +20,7 @@ TEST(ListTest, DefaultConstructor) {
   s21::list<int> s21_empty_list;
   std::list<int> std_empty_list;
 
-  EXPECT_EQ(s21_empty_list.size(), 0);
+  EXPECT_EQ(s21_empty_list.size(), 0u);
   EXPECT_TRUE(s21_empty_list.empty());
   CompareLists(s21_empty_list, std_empty_list);
 }
@@ -29,7 +29,7 @@ TEST(ListTest, InitializerListConstructor) {
   s21::list<int> s21_init_list = {1, 2, 3, 4, 5};
   std::list<int> std_init_list = {1, 2, 3, 4, 5};
 
-  EXPECT_EQ(s21_init_list.size(), 5);
+  EXPECT_EQ(s21_init_list.size(), 5u);
   CompareLists(s21_init_list, std_init_list);
 }
 
@@ -41,7 +41,7 @@ TEST(ListTest, SizeConstructor) {
   s21::list<int> s21_size_list(3);
   std::list<int> std_size_list(3);
 
-  EXPECT_EQ(s21_size_list.size(), 3);
+  EXPECT_EQ(s21_size_list.size(), 3u);
   CompareLists(s21_size_list, std_size_list);
 }
 
@@ -58,7 +58,7 @@ TEST(ListTest, PushOperations) {
   s21_list.push_front(1);
   std_list.push_front(1);
 
-  EXPECT_EQ(s21_list.size(), 4);
+  EXPECT_EQ(s21_list.size(), 4u);
   CompareLists(s21_list, std_list);
 }
 
@@ -79,7 +79,7 @@ TEST(ListTest, PopOperations) {
   s21_list.pop_back();
   std_list.pop_back();
 
-  EXPECT_EQ(s21_list.size(), 2);
+  EXPECT_EQ(s21_list.size(), 2u);
   CompareLists(s21_list, std_list);
 }
 
@@ -90,7 +90,7 @@ TEST(ListTest, Clear) {
   s21_list.clear();
   std_list.clear();
 
-  EXPECT_EQ(s21_list.size(), 0);
+  EXPECT_EQ(s21_list.size(), 0u);
   EXPECT_TRUE(s21_list.empty());
   CompareLists(s21_list, std_list);
 }
@@ -102,7 +102,7 @@ TEST(ListTest, CopyConstructor) {
   s21::list<int> s21_copy_list(s21_original);
   std::list<int> std_copy_list(std_original);
 
-  EXPECT_EQ(s21_copy_list.size(), 5);
+  EXPECT_EQ(s21_copy_list.size(), 5u);
   CompareLists(s21_copy_list, std_copy_list);
 }
 
@@ -113,8 +113,8 @@ TEST(ListTest, MoveConstructor) {
   s21::list<int> s21_moved_list(std::move(s21_original));
   std::list<int> std_moved_list(std::move(std_original));
 
-  EXPECT_EQ(s21_moved_list.size(), 5);
-  EXPECT_EQ(s21_original.size(), 0);
+  EXPECT_EQ(s21_moved_list.size(), 5u);
+  EXPECT_EQ(s21_original.size(), 0u);
   CompareLists(s21_moved_list, std_moved_list);
   CompareLists(s21_original, std_original);
 }
@@ -249,14 +249,14 @@ TEST(ListTest, PopBackOnSingleElement) {
   list.pop_back();
 
   EXPECT_TRUE(list.empty());
-  EXPECT_EQ(list.size(), 0);
+  EXPECT_EQ(list.size(), 0u);
 }
 
 TEST(ListTest, PushFrontToEmptyList) {
   s21::list<int> list;
   list.push_front(42);
 
-  EXPECT_EQ(list.size(), 1);
+  EXPECT_EQ(list.size(), 1u);
   EXPECT_EQ(list.front(), 42);
   EXPECT_EQ(list.back(), 42);
 }
@@ -267,7 +267,7 @@ TEST(ListTest, MergeWithEmptyThis) {
 
   list1.merge(list2);
 
-  EXPECT_EQ(list1.size(), 3);
+  EXPECT_EQ(list1.size(), 3u);
   EXPECT_TRUE(list2.empty());
 
   int expected[] = {1, 2, 3};
@@ -283,7 +283,7 @@ TEST(ListTest, MergeWithRemainingElements) {
 
   list1.merge(list2);
 
-  EXPECT_EQ(list1.size(), 6);
+  EXPECT_EQ(list1.size(), 6u);
   EXPECT_TRUE(list2.empty());
 
   int expected[] = {1, 2, 3, 4, 5, 7};
@@ -299,7 +299,7 @@ TEST(ListTest, SpliceAtBegin) {
 
   list1.splice(list1.begin(), list2);
 
-  EXPECT_EQ(list1.size(), 4);
+  EXPECT_EQ(list1.size(), 4u);
   EXPECT_TRUE(list2.empty());
 
   int expected[] = {1, 2, 3, 4};
@@ -315,7 +315,7 @@ TEST(ListTest, SpliceAtEnd) {
 
   list1.splice(list1.end(), list2);
 
-  EXPECT_EQ(list1.size(), 4);
+  EXPECT_EQ(list1.size(), 4u);
   EXPECT_TRUE(list2.empty());
 
   int expected[] = {1, 2, 3, 4};
@@ -329,7 +329,7 @@ TEST(ListTest, MaxSize) {
   s21::list<int> list1;
   std::list<int> std_list;
 
-  EXPECT_GT(list1.max_size(), 0);
+  EXPECT_GT(list1.max_size(), 0u);
   EXPECT_EQ(list1.max_size(), std_list.max_size());
 }
 
@@ -374,7 +374,7 @@ TEST(ListTest, MoveAssignmentOperator) {
 
   list1 = std::move(list2);
 
-  EXPECT_EQ(list1.size(), 3);
+  EXPECT_EQ(list1.size(), 3u);
   EXPECT_TRUE(list2.empty());
 
   int expected[] = {4, 5, 6};

@@ -5,8 +5,8 @@
 
 namespace s21 {
 template <typename Key, typename T>
-void map<Key, T>::swap(map& other) {
-  node* tmp = other.top;
+void map<Key, T>::swap(map &other) {
+  node *tmp = other.top;
   size_type Size_tmp = other.Size;
   other.top = top;
   other.Size = Size;
@@ -25,16 +25,16 @@ map<Key, T>::map(value_type new_pair) : Size(1) {
 
 template <typename Key, typename T>
 map<Key, T>::map(std::initializer_list<std::pair<const Key, T>> init) : map() {
-  for (const auto& item : init) {
+  for (const auto &item : init) {
     insert(std::move(item));
   }
 }
 
 template <typename Key, typename T>
-void map<Key, T>::deleteNode(node* current) {
+void map<Key, T>::deleteNode(node *current) {
   if (current != nullptr) {
     deleteNode(current->next_left);
-    node* right = current->next_right;
+    node *right = current->next_right;
     delete current;
     deleteNode(right);
   }
@@ -46,7 +46,7 @@ map<Key, T>::~map() {
 }
 
 template <typename Key, typename T>
-map<Key, T>::map(const map& other) : Size(other.Size), top(nullptr) {
+map<Key, T>::map(const map &other) : Size(other.Size), top(nullptr) {
   if (other.top) {
     top = new node(*other.top);
     copyNodes(other.top, top);
@@ -54,7 +54,7 @@ map<Key, T>::map(const map& other) : Size(other.Size), top(nullptr) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::copyNodes(node* src, node* dst) {
+void map<Key, T>::copyNodes(node *src, node *dst) {
   if (src->next_left) {
     dst->next_left = new node(src->next_left->data);
     dst->next_left->parent = dst;
@@ -68,14 +68,14 @@ void map<Key, T>::copyNodes(node* src, node* dst) {
 }
 
 template <typename Key, typename T>
-map<Key, T>::map(map&& other) : Size(other.Size), top(other.top) {
+map<Key, T>::map(map &&other) : Size(other.Size), top(other.top) {
   other.Size = 0;
   other.top = nullptr;
 }
 
 template <typename Key, typename T>
-void map<Key, T>::nodeAdd(const value_type& new_pair, node* parent,
-                          node*& current) {
+void map<Key, T>::nodeAdd(const value_type &new_pair, node *parent,
+                          node *&current) {
   current = new node(new_pair);
   current->parent = parent;
 }
@@ -85,8 +85,8 @@ void map<Key, T>::erase(iterator pos) {
   if (pos.current == nullptr) {
     return;
   }
-  node* delete_node = pos.current;
-  node* child = nullptr;
+  node *delete_node = pos.current;
+  node *child = nullptr;
   colors original_color = delete_node->color;
   if (delete_node->next_left == nullptr) {
     child = delete_node->next_right;
@@ -95,7 +95,7 @@ void map<Key, T>::erase(iterator pos) {
     child = delete_node->next_left;
     swapErase(child, delete_node);
   } else {
-    node* swap = delete_node->next_right;
+    node *swap = delete_node->next_right;
     while (swap->next_left != nullptr) {
       swap = swap->next_left;
     }
@@ -144,7 +144,7 @@ size_t map<Key, T>::erase(Key key) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::swapErase(node* current, node* delete_node) {
+void map<Key, T>::swapErase(node *current, node *delete_node) {
   if (delete_node->parent == nullptr) {
     top = current;
   } else if (delete_node == delete_node->parent->next_left) {
@@ -158,12 +158,12 @@ void map<Key, T>::swapErase(node* current, node* delete_node) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::rebalanceErase(node* current) {
+void map<Key, T>::rebalanceErase(node *current) {
   while (current != top && current->color == black) {
-    node* parent = current->parent;
+    node *parent = current->parent;
     if (parent) {
       bool is_left = (current == parent->next_left);
-      node* brother = nullptr;
+      node *brother = nullptr;
       if (is_left) {
         brother = parent->next_right;
       } else {
@@ -198,8 +198,8 @@ void map<Key, T>::rebalanceErase(node* current) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::blackRed(node* current, node* brother) {
-  node* parent = current->parent;
+void map<Key, T>::blackRed(node *current, node *brother) {
+  node *parent = current->parent;
   if (!parent) return;
   bool is_left = (current == parent->next_left);
   if (is_left && brother->next_left && brother->next_left->color == red) {
@@ -226,12 +226,12 @@ void map<Key, T>::blackRed(node* current, node* brother) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::rebalance(node* current) {
+void map<Key, T>::rebalance(node *current) {
   while (current != top && current->parent && current->parent->color == red) {
-    node* parent = current->parent;
-    node* grandparent = parent->parent;
+    node *parent = current->parent;
+    node *grandparent = parent->parent;
     if (!grandparent) break;
-    node* uncle = nullptr;
+    node *uncle = nullptr;
     if (grandparent->next_left == parent) {
       uncle = grandparent->next_right;
     } else {
@@ -268,8 +268,8 @@ void map<Key, T>::rebalance(node* current) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::rotateLeft(node* current) {
-  node* newRoot = current->next_right;
+void map<Key, T>::rotateLeft(node *current) {
+  node *newRoot = current->next_right;
   current->next_right = newRoot->next_left;
   if (newRoot->next_left != nullptr) {
     newRoot->next_left->parent = current;
@@ -287,8 +287,8 @@ void map<Key, T>::rotateLeft(node* current) {
 }
 
 template <typename Key, typename T>
-void map<Key, T>::rotateRight(node* current) {
-  node* newRoot = current->next_left;
+void map<Key, T>::rotateRight(node *current) {
+  node *newRoot = current->next_left;
   current->next_left = newRoot->next_right;
   if (newRoot->next_right != nullptr) {
     newRoot->next_right->parent = current;
@@ -312,7 +312,7 @@ size_t map<Key, T>::size() {
 
 template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::begin() {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) current = current->next_left;
   }
@@ -326,7 +326,7 @@ typename map<Key, T>::iterator map<Key, T>::end() {
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::begin() const {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) {
       current = current->next_left;
@@ -341,7 +341,7 @@ typename map<Key, T>::const_iterator map<Key, T>::end() const {
 }
 
 template <typename Key, typename T>
-map<Key, T>& map<Key, T>::operator=(map&& other) {
+map<Key, T> &map<Key, T>::operator=(map &&other) {
   if (this != &other) {
     deleteNode(top);
     top = other.top;
@@ -353,7 +353,7 @@ map<Key, T>& map<Key, T>::operator=(map&& other) {
 }
 
 template <typename Key, typename T>
-map<Key, T>& map<Key, T>::operator=(const map& other) {
+map<Key, T> &map<Key, T>::operator=(const map &other) {
   if (this != &other) {
     clear();
     for (auto it = other.begin(); it != other.end(); ++it) {
@@ -364,8 +364,8 @@ map<Key, T>& map<Key, T>::operator=(const map& other) {
 }
 
 template <typename Key, typename T>
-T& map<Key, T>::at(const Key& key) {
-  node* current = top;
+T &map<Key, T>::at(const Key &key) {
+  node *current = top;
   while (current != nullptr) {
     if (key == current->data.first) {
       return current->data.second;
@@ -379,8 +379,8 @@ T& map<Key, T>::at(const Key& key) {
 }
 
 template <typename Key, typename T>
-const T& map<Key, T>::at(const Key& key) const {
-  node* current = top;
+const T &map<Key, T>::at(const Key &key) const {
+  node *current = top;
   while (current != nullptr) {
     if (key == current->data.first) {
       return current->data.second;
@@ -394,10 +394,10 @@ const T& map<Key, T>::at(const Key& key) const {
 }
 
 template <typename Key, typename T>
-T& map<Key, T>::operator[](const Key& key) {
-  node* current = top;
+T &map<Key, T>::operator[](const Key &key) {
+  node *current = top;
   bool key_found = false;
-  T* result_ptr = nullptr;
+  T *result_ptr = nullptr;
   while (current != nullptr && !key_found) {
     if (key == current->data.first) {
       result_ptr = &(current->data.second);
@@ -438,9 +438,9 @@ void map<Key, T>::clear() {
 
 template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
-    const value_type& value) {
-  node* current = top;
-  node* parent = nullptr;
+    const value_type &value) {
+  node *current = top;
+  node *parent = nullptr;
   bool keyExists = false;
   while (current) {
     parent = current;
@@ -475,12 +475,12 @@ std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
 
 template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
-    const Key& key, const T& obj) {
+    const Key &key, const T &obj) {
   return insert(value_type(key, obj));
 }
 
 template <typename Key, typename T>
-void map<Key, T>::merge(map& other) {
+void map<Key, T>::merge(map &other) {
   auto it = other.begin();
   while (it != other.end()) {
     auto [pos, inserted] = insert(*it);
@@ -496,9 +496,9 @@ void map<Key, T>::merge(map& other) {
 }
 
 template <typename Key, typename T>
-bool map<Key, T>::contains(const Key& key) const {
+bool map<Key, T>::contains(const Key &key) const {
   bool res = false;
-  node* current = top;
+  node *current = top;
   while (current != nullptr) {
     if (key < current->data.first) {
       current = current->next_left;
@@ -515,7 +515,7 @@ bool map<Key, T>::contains(const Key& key) const {
 template <typename Key, typename T>
 template <typename... Args>
 std::vector<std::pair<typename map<Key, T>::iterator, bool>>
-map<Key, T>::insert_many(Args&&... args) {
+map<Key, T>::insert_many(Args &&...args) {
   std::vector<std::pair<iterator, bool>> results;
   (results.push_back(insert(std::forward<Args>(args))), ...);
   return results;

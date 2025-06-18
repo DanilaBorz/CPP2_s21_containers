@@ -147,8 +147,8 @@ TEST(StackTest, MoveConstructor) {
     s21_moved_stack.pop();
   }
   ASSERT_TRUE(s21_moved_stack.empty() && std_moved_stack.empty());
-  ASSERT_EQ(0, s21_stack_to_move.size());
-  ASSERT_EQ(0, std_stack_to_move.size());
+  ASSERT_EQ(0u, s21_stack_to_move.size());
+  ASSERT_EQ(0u, std_stack_to_move.size());
 }
 TEST(StackTest, MoveAssignmentOperator) {
   s21::stack<int> s21_stack_to_move;
@@ -172,8 +172,8 @@ TEST(StackTest, MoveAssignmentOperator) {
     s21_assign_move_stack.pop();
   }
   ASSERT_TRUE(s21_assign_move_stack.empty() && std_assign_move_stack.empty());
-  ASSERT_EQ(0, s21_stack_to_move.size());
-  ASSERT_EQ(0, std_stack_to_move.size());
+  ASSERT_EQ(0u, s21_stack_to_move.size());
+  ASSERT_EQ(0u, std_stack_to_move.size());
 }
 
 TEST(StackTest, Swap) {
@@ -255,8 +255,8 @@ TEST(StackTest, MoveAssignmentOperatorWithNonEmptyDestination) {
     s21_assign_move_stack.pop();
   }
   ASSERT_TRUE(s21_assign_move_stack.empty() && std_assign_move_stack.empty());
-  ASSERT_EQ(0, s21_stack_to_move.size());
-  ASSERT_EQ(0, std_stack_to_move.size());
+  ASSERT_EQ(0u, s21_stack_to_move.size());
+  ASSERT_EQ(0u, std_stack_to_move.size());
 }
 
 TEST(StackTest, InsertManyBack) {

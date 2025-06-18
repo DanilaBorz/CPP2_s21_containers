@@ -6,8 +6,8 @@
 namespace s21 {
 
 template <typename Key>
-void set<Key>::swap(set& other) {
-  node* tmp = other.top;
+void set<Key>::swap(set &other) {
+  node *tmp = other.top;
   size_type Size_tmp = other.Size;
   other.top = top;
   other.Size = Size;
@@ -19,23 +19,23 @@ template <typename Key>
 set<Key>::set() : Size(0), top(nullptr) {}
 
 template <typename Key>
-set<Key>::set(const value_type& key) : Size(1) {
+set<Key>::set(const value_type &key) : Size(1) {
   top = new node(key);
   top->color = black;
 }
 
 template <typename Key>
 set<Key>::set(std::initializer_list<Key> init) : set() {
-  for (const auto& key : init) {
+  for (const auto &key : init) {
     insert(key);
   }
 }
 
 template <typename Key>
-void set<Key>::deleteNode(node* current) {
+void set<Key>::deleteNode(node *current) {
   if (current != nullptr) {
     deleteNode(current->next_left);
-    node* right = current->next_right;
+    node *right = current->next_right;
     delete current;
     deleteNode(right);
   }
@@ -47,7 +47,7 @@ set<Key>::~set() {
 }
 
 template <typename Key>
-set<Key>::set(const set& other) : Size(other.Size), top(nullptr) {
+set<Key>::set(const set &other) : Size(other.Size), top(nullptr) {
   if (other.top) {
     top = new node(other.top->key);
     copyNodes(other.top, top);
@@ -55,7 +55,7 @@ set<Key>::set(const set& other) : Size(other.Size), top(nullptr) {
 }
 
 template <typename Key>
-void set<Key>::copyNodes(node* src, node* dst) {
+void set<Key>::copyNodes(node *src, node *dst) {
   if (src->next_left) {
     dst->next_left = new node(src->next_left->key);
     dst->next_left->parent = dst;
@@ -69,13 +69,13 @@ void set<Key>::copyNodes(node* src, node* dst) {
 }
 
 template <typename Key>
-set<Key>::set(set&& other) : Size(other.Size), top(other.top) {
+set<Key>::set(set &&other) : Size(other.Size), top(other.top) {
   other.Size = 0;
   other.top = nullptr;
 }
 
 template <typename Key>
-void set<Key>::nodeAdd(const value_type& key, node* parent, node*& current) {
+void set<Key>::nodeAdd(const value_type &key, node *parent, node *&current) {
   current = new node(key);
   current->parent = parent;
 }
@@ -85,8 +85,8 @@ void set<Key>::erase(iterator pos) {
   if (pos.current == nullptr) {
     return;
   }
-  node* delete_node = pos.current;
-  node* child = nullptr;
+  node *delete_node = pos.current;
+  node *child = nullptr;
   colors original_color = delete_node->color;
   if (delete_node->next_left == nullptr) {
     child = delete_node->next_right;
@@ -95,7 +95,7 @@ void set<Key>::erase(iterator pos) {
     child = delete_node->next_left;
     swapErase(child, delete_node);
   } else {
-    node* swap = delete_node->next_right;
+    node *swap = delete_node->next_right;
     while (swap->next_left != nullptr) {
       swap = swap->next_left;
     }
@@ -129,7 +129,7 @@ void set<Key>::erase(iterator pos) {
 }
 
 template <typename Key>
-size_t set<Key>::erase(const Key& key) {
+size_t set<Key>::erase(const Key &key) {
   size_t count = 0;
   iterator it = begin();
   while (it.current != nullptr && key != it.current->key) {
@@ -145,7 +145,7 @@ size_t set<Key>::erase(const Key& key) {
 }
 
 template <typename Key>
-void set<Key>::swapErase(node* current, node* delete_node) {
+void set<Key>::swapErase(node *current, node *delete_node) {
   if (delete_node->parent == nullptr) {
     top = current;
   } else if (delete_node == delete_node->parent->next_left) {
@@ -159,12 +159,12 @@ void set<Key>::swapErase(node* current, node* delete_node) {
 }
 
 template <typename Key>
-void set<Key>::rebalanceErase(node* current) {
+void set<Key>::rebalanceErase(node *current) {
   while (current != top && current->color == black) {
-    node* parent = current->parent;
+    node *parent = current->parent;
     if (parent) {
       bool is_left = (current == parent->next_left);
-      node* brother = is_left ? parent->next_right : parent->next_left;
+      node *brother = is_left ? parent->next_right : parent->next_left;
       if (brother && brother->color == red) {
         brother->color = black;
         parent->color = red;
@@ -186,8 +186,8 @@ void set<Key>::rebalanceErase(node* current) {
 }
 
 template <typename Key>
-void set<Key>::blackRed(node* current, node* brother) {
-  node* parent = current->parent;
+void set<Key>::blackRed(node *current, node *brother) {
+  node *parent = current->parent;
   if (!parent) return;
   bool is_left = (current == parent->next_left);
   if (is_left && brother->next_left && brother->next_left->color == red) {
@@ -216,13 +216,13 @@ void set<Key>::blackRed(node* current, node* brother) {
 }
 
 template <typename Key>
-void set<Key>::rebalance(node* current) {
+void set<Key>::rebalance(node *current) {
   while (current != top && current->parent && current->parent->color == red) {
-    node* parent = current->parent;
-    node* grandparent = parent->parent;
+    node *parent = current->parent;
+    node *grandparent = parent->parent;
     if (!grandparent) break;
 
-    node* uncle = (grandparent->next_left == parent) ? grandparent->next_right
+    node *uncle = (grandparent->next_left == parent) ? grandparent->next_right
                                                      : grandparent->next_left;
 
     if (uncle && uncle->color == red) {
@@ -253,8 +253,8 @@ void set<Key>::rebalance(node* current) {
 }
 
 template <typename Key>
-void set<Key>::rotateLeft(node* current) {
-  node* newRoot = current->next_right;
+void set<Key>::rotateLeft(node *current) {
+  node *newRoot = current->next_right;
   current->next_right = newRoot->next_left;
   if (newRoot->next_left != nullptr) {
     newRoot->next_left->parent = current;
@@ -274,8 +274,8 @@ void set<Key>::rotateLeft(node* current) {
 }
 
 template <typename Key>
-void set<Key>::rotateRight(node* current) {
-  node* newRoot = current->next_left;
+void set<Key>::rotateRight(node *current) {
+  node *newRoot = current->next_left;
   current->next_left = newRoot->next_right;
   if (newRoot->next_right != nullptr) {
     newRoot->next_right->parent = current;
@@ -299,7 +299,7 @@ size_t set<Key>::size() const {
 
 template <typename Key>
 typename set<Key>::iterator set<Key>::begin() {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) current = current->next_left;
   }
@@ -313,7 +313,7 @@ typename set<Key>::iterator set<Key>::end() {
 
 template <typename Key>
 typename set<Key>::const_iterator set<Key>::begin() const {
-  node* current = top;
+  node *current = top;
   if (current) {
     while (current->next_left) {
       current = current->next_left;
@@ -328,7 +328,7 @@ typename set<Key>::const_iterator set<Key>::end() const {
 }
 
 template <typename Key>
-set<Key>& set<Key>::operator=(set&& other) {
+set<Key> &set<Key>::operator=(set &&other) {
   if (this != &other) {
     deleteNode(top);
     top = other.top;
@@ -340,7 +340,7 @@ set<Key>& set<Key>::operator=(set&& other) {
 }
 
 template <typename Key>
-set<Key>& set<Key>::operator=(const set& other) {
+set<Key> &set<Key>::operator=(const set &other) {
   if (this != &other) {
     clear();
     for (auto it = other.begin(); it != other.end(); ++it) {
@@ -371,9 +371,9 @@ void set<Key>::clear() {
 
 template <typename Key>
 std::pair<typename set<Key>::iterator, bool> set<Key>::insert(
-    const value_type& key) {
-  node* current = top;
-  node* parent = nullptr;
+    const value_type &key) {
+  node *current = top;
+  node *parent = nullptr;
   bool keyExists = false;
   while (current) {
     parent = current;
@@ -409,7 +409,7 @@ std::pair<typename set<Key>::iterator, bool> set<Key>::insert(
 }
 
 template <typename Key>
-void set<Key>::merge(set& other) {
+void set<Key>::merge(set &other) {
   auto it = other.begin();
   while (it != other.end()) {
     auto [pos, inserted] = insert(*it);
@@ -425,8 +425,8 @@ void set<Key>::merge(set& other) {
 }
 
 template <typename Key>
-typename set<Key>::iterator set<Key>::find(const Key& key) {
-  node* current = top;
+typename set<Key>::iterator set<Key>::find(const Key &key) {
+  node *current = top;
   typename set<Key>::iterator result = end();
   while (current) {
     if (key < current->key) {
@@ -442,8 +442,8 @@ typename set<Key>::iterator set<Key>::find(const Key& key) {
 }
 
 template <typename Key>
-typename set<Key>::const_iterator set<Key>::find(const Key& key) const {
-  node* current = top;
+typename set<Key>::const_iterator set<Key>::find(const Key &key) const {
+  node *current = top;
   while (current) {
     if (key < current->key) {
       current = current->next_left;
@@ -457,8 +457,8 @@ typename set<Key>::const_iterator set<Key>::find(const Key& key) const {
 }
 
 template <typename Key>
-bool set<Key>::contains(const Key& key) const {
-  node* current = top;
+bool set<Key>::contains(const Key &key) const {
+  node *current = top;
   while (current) {
     if (key < current->key)
       current = current->next_left;
@@ -473,7 +473,7 @@ bool set<Key>::contains(const Key& key) const {
 template <typename Key>
 template <typename... Args>
 s21::vector<std::pair<typename s21::set<Key>::iterator, bool>>
-s21::set<Key>::insert_many(Args&&... args) {
+s21::set<Key>::insert_many(Args &&...args) {
   s21::vector<std::pair<iterator, bool>> results;
   (results.push_back(insert(std::forward<Args>(args))), ...);
   return results;

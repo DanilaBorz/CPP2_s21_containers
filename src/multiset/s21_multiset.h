@@ -16,8 +16,8 @@ class multiset {
  public:
   using key_type = Key;
   using value_type = Key;
-  using reference = value_type&;
-  using const_reference = const value_type&;
+  using reference = value_type &;
+  using const_reference = const value_type &;
   using size_type = size_t;
   using iterator = multiset_iterator<Key>;
   using const_iterator = multiset_const_iterator<Key>;
@@ -27,32 +27,32 @@ class multiset {
   struct node {
     value_type key;
     colors color;
-    node* next_left;
-    node* next_right;
-    node* parent;
+    node *next_left;
+    node *next_right;
+    node *parent;
     node()
         : key(),
           color(black),
           next_left(nullptr),
           next_right(nullptr),
           parent(nullptr) {}
-    node(const value_type& k)
+    node(const value_type &k)
         : key(k),
           color(red),
           next_left(nullptr),
           next_right(nullptr),
           parent(nullptr) {}
   };
-  node* top;
-  void nodeAdd(const value_type& key, node* parent, node*& current);
-  void rebalance(node* current);
-  void rebalanceErase(node* current);
-  void rotateLeft(node* current);
-  void rotateRight(node* current);
-  void deleteNode(node* current);
-  void swapErase(node* current, node* swap_node);
-  void blackRed(node* current, node* brother);
-  void copyNodes(node* src, node* dst);
+  node *top;
+  void nodeAdd(const value_type &key, node *parent, node *&current);
+  void rebalance(node *current);
+  void rebalanceErase(node *current);
+  void rotateLeft(node *current);
+  void rotateRight(node *current);
+  void deleteNode(node *current);
+  void swapErase(node *current, node *swap_node);
+  void blackRed(node *current, node *brother);
+  void copyNodes(node *src, node *dst);
 
  public:
   iterator begin();
@@ -60,36 +60,36 @@ class multiset {
   const_iterator begin() const;
   const_iterator end() const;
   void erase(iterator pos);
-  size_t erase(const Key& key);
+  size_t erase(const Key &key);
   size_t size() const;
   multiset();
-  multiset(const value_type& key);
-  multiset(const multiset& other);
-  multiset(multiset&& other);
+  multiset(const value_type &key);
+  multiset(const multiset &other);
+  multiset(multiset &&other);
   multiset(std::initializer_list<Key> init);
   ~multiset();
-  multiset& operator=(multiset&& other);
-  multiset& operator=(const multiset& other);
+  multiset &operator=(multiset &&other);
+  multiset &operator=(const multiset &other);
   size_type max_size() const;
   bool empty() const;
   void clear();
-  iterator insert(const value_type& key);
-  void swap(multiset& other);
-  void merge(multiset& other);
-  bool contains(const Key& key) const;
-  iterator find(const Key& key);
-  const_iterator find(const Key& key) const;
+  iterator insert(const value_type &key);
+  void swap(multiset &other);
+  void merge(multiset &other);
+  bool contains(const Key &key) const;
+  iterator find(const Key &key);
+  const_iterator find(const Key &key) const;
   template <typename T>
-  std::pair<iterator, iterator> equal_range(const T& key);
+  std::pair<iterator, iterator> equal_range(const T &key);
   template <typename T>
-  std::pair<const_iterator, const_iterator> equal_range(const T& key) const;
-  size_t count(const Key& key) const;
-  iterator lower_bound(const Key& key);
-  const_iterator lower_bound(const Key& key) const;
-  iterator upper_bound(const Key& key);
-  iterator upper_bound(const Key& key) const;
+  std::pair<const_iterator, const_iterator> equal_range(const T &key) const;
+  size_t count(const Key &key) const;
+  iterator lower_bound(const Key &key);
+  const_iterator lower_bound(const Key &key) const;
+  iterator upper_bound(const Key &key);
+  iterator upper_bound(const Key &key) const;
   template <typename... Args>
-  std::vector<iterator> insert_many(Args&&... args);
+  std::vector<iterator> insert_many(Args &&...args);
   template <typename InputIt>
   std::vector<iterator> insert_many(InputIt first, InputIt last);
   friend class multiset_iterator<Key>;

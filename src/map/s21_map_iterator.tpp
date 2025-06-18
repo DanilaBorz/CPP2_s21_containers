@@ -5,18 +5,18 @@
 
 namespace s21 {
 template <typename Key, typename T>
-typename map<Key, T>::value_type& map_iterator<Key, T>::operator*() const {
+typename map<Key, T>::value_type &map_iterator<Key, T>::operator*() const {
   return current->data;
 }
 
 template <typename Key, typename T>
-typename map<Key, T>::value_type* map_iterator<Key, T>::operator->() const {
+typename map<Key, T>::value_type *map_iterator<Key, T>::operator->() const {
   if (!current) throw std::out_of_range("End iterator");
   return &(current->data);
 }
 
 template <typename Key, typename T>
-map_iterator<Key, T>& map_iterator<Key, T>::operator++() {
+map_iterator<Key, T> &map_iterator<Key, T>::operator++() {
   if (!current) return *this;
   if (current->next_right) {
     current = current->next_right;
@@ -33,7 +33,7 @@ map_iterator<Key, T>& map_iterator<Key, T>::operator++() {
 }
 
 template <typename Key, typename T>
-map_iterator<Key, T>& map_iterator<Key, T>::operator--() {
+map_iterator<Key, T> &map_iterator<Key, T>::operator--() {
   if (!current) {
     if (map_ptr && map_ptr->top) {
       current = map_ptr->top;
@@ -60,12 +60,12 @@ map_iterator<Key, T>& map_iterator<Key, T>::operator--() {
 }
 
 template <typename Key, typename T>
-bool map_iterator<Key, T>::operator==(const map_iterator& other) const {
+bool map_iterator<Key, T>::operator==(const map_iterator &other) const {
   return current == other.current;
 }
 
 template <typename Key, typename T>
-bool map_iterator<Key, T>::operator!=(const map_iterator& other) const {
+bool map_iterator<Key, T>::operator!=(const map_iterator &other) const {
   return current != other.current;
 }
 
@@ -76,8 +76,8 @@ void map_iterator<Key, T>::printIt() const {
 }
 
 template <typename Key, typename T>
-map_iterator<Key, T>& map_iterator<Key, T>::operator=(
-    const map_iterator<Key, T>& other) {
+map_iterator<Key, T> &map_iterator<Key, T>::operator=(
+    const map_iterator<Key, T> &other) {
   if (this != &other) {
     current = other.current;
   }

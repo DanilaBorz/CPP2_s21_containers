@@ -4,6 +4,6 @@
 namespace s21 {
 enum colors { black, red };
 enum side { left, right };
-} // namespace s21
+}  // namespace s21
 
-#endif // S21_COMMON_H_
+#endif  // S21_COMMON_H_

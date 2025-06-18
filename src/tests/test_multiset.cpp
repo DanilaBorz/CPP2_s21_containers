@@ -13,7 +13,7 @@ struct Point {
 };
 
 class MultisetIteratorTest : public ::testing::Test {
-protected:
+ protected:
   void SetUp() override {
     empty_set = s21::multiset<int>();
     single_element_set = s21::multiset<int>();
@@ -77,8 +77,7 @@ TEST_F(MultisetIteratorTest, IteratorComparison) {
   ++it2;
   EXPECT_NE(it1, it2);
   EXPECT_NE(it1, end);
-  while (it1 != end)
-    ++it1;
+  while (it1 != end) ++it1;
   EXPECT_EQ(it1, end);
 }
 
@@ -139,8 +138,7 @@ TEST(MultisetTest, EraseMultipleElements) {
   EXPECT_EQ(m.size(), 4u);
   size_t count = 0;
   for (auto it = m.begin(); it != m.end(); ++it) {
-    if (*it == 5)
-      count++;
+    if (*it == 5) count++;
   }
   EXPECT_EQ(count, 2u);
 }
@@ -255,8 +253,7 @@ TEST(MultisetTest, EraseByKeyFromLargeMultiset) {
 
   size_t five_count = 0;
   for (auto it = m.begin(); it != m.end(); ++it) {
-    if (*it == 5)
-      five_count++;
+    if (*it == 5) five_count++;
   }
   EXPECT_EQ(five_count, 0u);
 }

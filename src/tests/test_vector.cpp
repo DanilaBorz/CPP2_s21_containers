@@ -3,7 +3,7 @@
 #include "tests.h"
 
 class VectorTest : public ::testing::Test {
-protected:
+ protected:
   s21::vector<int> empty_vec;
   std::vector<int> std_empty_vec;
 
@@ -90,10 +90,8 @@ TEST_F(VectorTest, Iterators) {
 
   int sum = 0;
   int std_sum = 0;
-  for (int val : vec)
-    sum += val;
-  for (int val : std_vec)
-    std_sum += val;
+  for (int val : vec) sum += val;
+  for (int val : std_vec) std_sum += val;
   EXPECT_EQ(sum, std_sum);
 }
 
@@ -262,15 +260,15 @@ TEST_F(VectorTest, ShrinkToFitEmptyVector) {
   std::vector<int> std_v;
 
   EXPECT_TRUE(v.empty());
-  EXPECT_EQ(v.size(), 0);
-  EXPECT_EQ(v.capacity(), 0);
+  EXPECT_EQ(v.size(), 0u);
+  EXPECT_EQ(v.capacity(), 0u);
 
   v.shrink_to_fit();
   std_v.shrink_to_fit();
 
   EXPECT_TRUE(v.empty());
-  EXPECT_EQ(v.size(), 0);
-  EXPECT_EQ(v.capacity(), 0);
+  EXPECT_EQ(v.size(), 0u);
+  EXPECT_EQ(v.capacity(), 0u);
   EXPECT_EQ(v.data(), nullptr);
 
   EXPECT_EQ(v.size(), std_v.size());
@@ -285,15 +283,15 @@ TEST_F(VectorTest, ShrinkToFitAfterClear) {
   std_v.clear();
 
   EXPECT_TRUE(v.empty());
-  EXPECT_EQ(v.size(), 0);
-  EXPECT_GE(v.capacity(), 3);
+  EXPECT_EQ(v.size(), 0u);
+  EXPECT_GE(v.capacity(), 3u);
 
   v.shrink_to_fit();
   std_v.shrink_to_fit();
 
   EXPECT_TRUE(v.empty());
-  EXPECT_EQ(v.size(), 0);
-  EXPECT_EQ(v.capacity(), 0);
+  EXPECT_EQ(v.size(), 0u);
+  EXPECT_EQ(v.capacity(), 0u);
   EXPECT_EQ(v.data(), nullptr);
 
   EXPECT_EQ(v.size(), std_v.size());
@@ -302,14 +300,14 @@ TEST_F(VectorTest, ShrinkToFitAfterClear) {
 
 TEST_F(VectorTest, InsertManyBack) {
   vec.insert_many_back(6, 7, 8);
-  EXPECT_EQ(vec.size(), 8);
+  EXPECT_EQ(vec.size(), 8u);
   EXPECT_EQ(vec[5], 6);
   EXPECT_EQ(vec[6], 7);
   EXPECT_EQ(vec[7], 8);
 
   s21::vector<std::string> v;
   v.insert_many_back("a", "b", "c");
-  EXPECT_EQ(v.size(), 3);
+  EXPECT_EQ(v.size(), 3u);
   EXPECT_EQ(v[0], "a");
   EXPECT_EQ(v[1], "b");
   EXPECT_EQ(v[2], "c");
@@ -317,12 +315,12 @@ TEST_F(VectorTest, InsertManyBack) {
 
 TEST_F(VectorTest, InsertManyBackEmpty) {
   empty_vec.insert_many_back();
-  EXPECT_EQ(empty_vec.size(), 0);
+  EXPECT_EQ(empty_vec.size(), 0u);
 }
 
 TEST_F(VectorTest, InsertMany) {
   auto it = vec.insert_many(vec.begin() + 2, 10, 20, 30);
-  EXPECT_EQ(vec.size(), 8);
+  EXPECT_EQ(vec.size(), 8u);
   EXPECT_EQ(*it, 10);
   EXPECT_EQ(vec[2], 10);
   EXPECT_EQ(vec[3], 20);
@@ -331,7 +329,7 @@ TEST_F(VectorTest, InsertMany) {
 
   s21::vector<std::string> v = {"a", "b", "c"};
   v.insert_many(v.begin() + 1, "x", "y");
-  EXPECT_EQ(v.size(), 5);
+  EXPECT_EQ(v.size(), 5u);
   EXPECT_EQ(v[1], "x");
   EXPECT_EQ(v[2], "y");
   EXPECT_EQ(v[3], "b");
@@ -339,7 +337,7 @@ TEST_F(VectorTest, InsertMany) {
 
 TEST_F(VectorTest, InsertManyAtEnd) {
   auto it = vec.insert_many(vec.end(), 6, 7, 8);
-  EXPECT_EQ(vec.size(), 8);
+  EXPECT_EQ(vec.size(), 8u);
   EXPECT_EQ(*it, 6);
   EXPECT_EQ(vec[5], 6);
   EXPECT_EQ(vec[6], 7);
@@ -348,7 +346,7 @@ TEST_F(VectorTest, InsertManyAtEnd) {
 
 TEST_F(VectorTest, InsertManyEmpty) {
   empty_vec.insert_many(empty_vec.begin());
-  EXPECT_EQ(empty_vec.size(), 0);
+  EXPECT_EQ(empty_vec.size(), 0u);
 }
 
 int main(int argc, char **argv) {
